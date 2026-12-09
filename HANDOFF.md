@@ -38,10 +38,11 @@ maintainer's decision. Fixes reach GitHub only with the maintainer's go-ahead, l
 
 ## Current state — 9 December 2026
 
-- **Source.** `main` is at `a996a61` (#54, `cross-spawn` 7.1.2 in `web/`), after `955fc53`
-  (#53, `minimatch` 11.0.11 in `web/`), `ff19592` (#52, `filelock` 4.3.0) and `01f751f` (#51,
-  the handoff and README's freeze date). [PR #55](https://github.com/iarjunganesh/argus/pull/55)
-  is open from `study-confirmatory-stop`: the study code, the confirmatory stop and Python 3.15.
+- **Source.** `main` is at `b519100` ([#55](https://github.com/iarjunganesh/argus/pull/55),
+  the study code, the confirmatory stop and Python 3.15), after `a996a61` (#54, `cross-spawn`
+  7.1.2 in `web/`), `955fc53` (#53, `minimatch` 11.0.11 in `web/`), `ff19592` (#52,
+  `filelock` 4.3.0) and `01f751f` (#51, the handoff and README's freeze date). GitHub has
+  only `main`; the merged branches are deleted.
 - **The README leads with what ARGUS tests and where it is heading (#50).** The tagline is
   "Rules decide. A language model explains. A person reviews."; the opening cites Global
   Findex 2025 and the FATF's unintended-consequences project in place of two invented stories;
@@ -148,8 +149,8 @@ maintainer's decision. Fixes reach GitHub only with the maintainer's go-ahead, l
   the current arm A prompt. All 24 references passed the implementation review and
   the private snapshot replayed successfully. Author review of those references and a
   decision on the separate Week 2 provenance draft remain open.
-- **The study code is in review; the report is on hold.** The study code, its tests, the case
-  set and these documents are in PR #55. The report material stays in `.local/` until the
+- **The study code is merged; the report is on hold.** The study code, its tests, the case
+  set and these documents merged in #55. The report material stays in `.local/` until the
   report is published. The offline week 2 preflight reproduced all 24 references and saved
   the two prompts for each tuning case privately. The latest readiness review passed locally.
 - **Local run records.** The baseline now writes its pinned plan before dispatch and seals
@@ -182,8 +183,9 @@ maintainer's decision. Fixes reach GitHub only with the maintainer's go-ahead, l
   Both mask freezes remain in `.local/`.
 - **Web UI on Node.js 26 (#39).** CI and the release workflow read `web/.nvmrc`. The
   Vercel project is set to 26.x.
-- **Checks.** CI, Attribution and CodeQL pass on `01f751f` and `639c835`. On `1ac83f4` the
-  `main` CI run was cancelled, and Attribution and all three CodeQL analyses passed. The pull
+- **Checks.** CI, Attribution and CodeQL pass on `b519100`, and #55's 18 pull request checks
+  passed, SonarQube Cloud included. CI, Attribution and CodeQL pass on `01f751f` and
+  `639c835`. On `1ac83f4` the `main` CI run was cancelled, and Attribution and all three CodeQL analyses passed. The pull
   request checks for #49 through #51 show 18 successes each on 5 December. On `16f124d` the
   Python and JavaScript CodeQL uploads
   had failed as GitHub's 25 November incident began, and GitHub refused a rerun. On
@@ -241,9 +243,9 @@ The study proceeds in order:
    The evidence map, focused related-work refresh and locally verified reproduction package
    are ready for author review. Practitioner feedback and approval of the release files
    and deposit remain open. Before a Zenodo deposit, in order: the author fills the
-   report's open author placeholders; the branch, now on Python 3.15, is pushed, merged
-   and tagged with the maintainer's go-ahead, so Zenodo archives the code the report
-   cites; public descriptions
+   report's open author placeholders; a release is tagged with the maintainer's go-ahead,
+   so Zenodo archives the code the report cites (merged in #55, on Python 3.15); public
+   descriptions
    of the two amendments and public reproduction notes are written; the release identifiers,
    licence and a reserved report DOI go into the report; then the files are deposited.
 7. **Separate load run (Stop 2).** The load run can proceed independently. It measures the
@@ -397,11 +399,15 @@ requests.
   annotation, label and case-set commands and the run-record helpers. A fix in the style of
   #46 passed every check, but it changed study files that the private freeze records pin by
   SHA-256. The maintainer chose to keep the study code as it ran and accept the findings in
-  SonarQube Cloud instead. The unused fix is kept on the local branch `path-guard-not-used`.
+  SonarQube Cloud instead. The unused fix was kept on a local branch, deleted at the
+  maintainer's request after #55 merged.
 - At the maintainer's request, accepted the eight findings in SonarQube Cloud with that
   reason; the quality gate then passed. The Codex and Copilot reviews left six threads on
   frozen study code: four distinct findings, each confirmed against the code, answered,
   recorded under Open items and resolved. All 18 checks on #55 pass.
+- #55 merged as `b519100` after its 18 checks passed; CI, Attribution and CodeQL passed on
+  `main`. Deleted the merged branches on GitHub: `study-confirmatory-stop` and the two
+  Dependabot branches left from #53 and #54. This handoff followed in its own pull request.
 
 ### 9 December 2026 — technical report restyled
 
