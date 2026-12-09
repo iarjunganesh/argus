@@ -38,12 +38,10 @@ maintainer's decision. Fixes reach GitHub only with the maintainer's go-ahead, l
 
 ## Current state — 9 December 2026
 
-- **Source.** `main` is at `01f751f` (#51, the handoff and README's freeze date), after `639c835`
-  (#50, the README rewrite), `1ac83f4` (#49, the protocol freeze), `d419115` (#48, the handoff
-  after #47), `9d4e535` (#47, the study sign-in and handoff) and `16f124d` (#46, the spending
-  stop and other follow-ups). GitHub has `main` and one active Dependabot branch, for
-  [PR #52](https://github.com/iarjunganesh/argus/pull/52), the only PR opened since the
-  5 December session. No PRs merged in that interval, and no merged branches remain to delete.
+- **Source.** `main` is at `a996a61` (#54, `cross-spawn` 7.1.2 in `web/`), after `955fc53`
+  (#53, `minimatch` 11.0.11 in `web/`), `ff19592` (#52, `filelock` 4.3.0) and `01f751f` (#51,
+  the handoff and README's freeze date). [PR #55](https://github.com/iarjunganesh/argus/pull/55)
+  is open from `study-confirmatory-stop`: the study code, the confirmatory stop and Python 3.15.
 - **The README leads with what ARGUS tests and where it is heading (#50).** The tagline is
   "Rules decide. A language model explains. A person reviews."; the opening cites Global
   Findex 2025 and the FATF's unintended-consequences project in place of two invented stories;
@@ -150,11 +148,10 @@ maintainer's decision. Fixes reach GitHub only with the maintainer's go-ahead, l
   the current arm A prompt. All 24 references passed the implementation review and
   the private snapshot replayed successfully. Author review of those references and a
   decision on the separate Week 2 provenance draft remain open.
-- **Study publication is on hold.** The study code, its tests, the case set and these
-  documents are committed on the local branch `study-confirmatory-stop`, which is not pushed.
-  The report material stays in `.local/` until the report is published. The offline week 2 preflight
-  reproduced all 24 references and saved the two prompts for each tuning case privately.
-  The latest readiness review passed locally. GitHub's `main` still points to `01f751f`.
+- **The study code is in review; the report is on hold.** The study code, its tests, the case
+  set and these documents are in PR #55. The report material stays in `.local/` until the
+  report is published. The offline week 2 preflight reproduced all 24 references and saved
+  the two prompts for each tuning case privately. The latest readiness review passed locally.
 - **Local run records.** The baseline now writes its pinned plan before dispatch and seals
   the completed or budget-stopped evidence with hashes, closeout counts and ledger
   reconciliation. The local index also has receipts for the original paid baseline and
@@ -189,10 +186,9 @@ maintainer's decision. Fixes reach GitHub only with the maintainer's go-ahead, l
   `main` CI run was cancelled, and Attribution and all three CodeQL analyses passed. The pull
   request checks for #49 through #51 show 18 successes each on 5 December. On `16f124d` the
   Python and JavaScript CodeQL uploads
-  had failed as GitHub's 25 November incident began, and GitHub refused a rerun. GitHub reports
-  four open Dependabot alerts (three for `filelock`, one for `minimatch`) and zero open code
-  scanning or secret scanning alerts. PR #52 has 14 passing checks, with CodeQL skipped.
-  The `main` ruleset requires ten checks and CodeQL results (Decisions, `docs/RELEASING.md`).
+  had failed as GitHub's 25 November incident began, and GitHub refused a rerun. On
+  9 December GitHub reports zero open Dependabot alerts, after #52 to #54. The `main`
+  ruleset requires ten checks and CodeQL results (Decisions, `docs/RELEASING.md`).
 
 ## Next step
 
@@ -325,15 +321,16 @@ write-up.
 
 ## Open items
 
-- **Dependency alerts opened since 5 December.** [PR #52](https://github.com/iarjunganesh/argus/pull/52)
-  proposes `filelock` 4.3.0 for the three `uv.lock` alerts. It changes only the lockfile,
-  including its schema metadata, and still needs a changelog entry before merge. The
-  [`minimatch` alert](https://github.com/iarjunganesh/argus/security/dependabot/111) names
-  11.0.10 as the fixed version in the web dependency tree and remains open separately.
-- **The npm audit also flags `cross-spawn` 7.0.6.** The full audit reports a critical finding
-  for this web development dependency and a low finding for `minimatch`. The 7 December
-  `npm audit --omit=dev` returned zero findings. Track the development dependency update
-  separately from #52. [Critical advisory](https://github.com/advisories/GHSA-ghv9-86vm-4v8m).
+- **Accept SonarQube Cloud's eight path traversal findings on PR #55** (rule
+  `pythonsecurity:S8707`, in `annotation.py`, `labels.py`, `readiness_io.py`, `reference.py` and
+  `run_records.py`), giving the reason: frozen study code. The private freeze records pin
+  `annotation.py`, `reference.py` and `run_records.py` by SHA-256, and `labels.py` and
+  `readiness_io.py` belong to the same frozen annotation procedure. Until then the PR's
+  security rating fails. A later change to those commands needs a new freeze record or
+  amendment first.
+- **The dependency updates merged without changelog entries.** #52 (`filelock` 4.3.0), #53
+  (`minimatch` 11.0.11) and #54 (`cross-spawn` 7.1.2) cleared the open Dependabot alerts.
+  The npm audit has not been rerun since.
 - **Manual upgrades the refresh reported.** Node.js 26, the LTS, is done (#39).
   - ESLint 10 and TypeScript 7 are still held back, by the plugins `eslint-config-next` 16.4.6
     depends on (rechecked on 25 November): `eslint-plugin-react` 7.37.5,
@@ -371,8 +368,8 @@ requests.
 - Its ten references were checked against their public pages, including the full text where
   an abstract was not enough. The FATF page refused automated access, so its title and date
   were confirmed from search results.
-- Committed the study code, tests, case set and documents on the local branch
-  `study-confirmatory-stop` (not pushed). In a clean worktree of the branch, the tests
+- Committed the study code, tests, case set and documents on the branch
+  `study-confirmatory-stop`. In a clean worktree of the branch, the tests
   (100% coverage), ruff, formatting and the three repository checks passed on Python 3.15
   with the PyYAML 6.0.4 lock; mypy passed on the identical source. The tests, lint and
   docs and version checks also passed on the first commit alone. Python 3.14 could not run
@@ -381,6 +378,15 @@ requests.
   wheel check found Python 3.15 wheels for every locked package on Windows and Linux once
   msgspec moved to 0.22.0 and PyYAML to 6.0.4. Its writer moved `.python-version`,
   `requires-python`, the Ruff and mypy targets, the Docker base image and the README badge.
+- With the maintainer's go-ahead, pushed the branch and opened PR #55. Its CI did not start
+  because the branch conflicted with `main`, where #52 to #54 had merged since `01f751f`.
+  Merged `main` into the branch; the lock keeps the Python 3.15 resolution with `filelock`
+  4.3.0.
+- SonarQube Cloud failed the PR's security rating on eight path traversal findings in the
+  annotation, label and case-set commands and the run-record helpers. A fix in the style of
+  #46 passed every check, but it changed study files that the private freeze records pin by
+  SHA-256. The maintainer chose to keep the study code as it ran and accept the findings in
+  SonarQube Cloud instead. The unused fix is kept on the local branch `path-guard-not-used`.
 
 ### 9 December 2026 — technical report restyled
 

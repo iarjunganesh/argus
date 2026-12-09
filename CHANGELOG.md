@@ -208,6 +208,14 @@ are listed in [`archive/hackathon-2026/README.md`](archive/hackathon-2026/README
 
 ### Changed
 
+- **The study code stays as it ran.** SonarQube Cloud's eight path traversal findings in the
+  annotation, label and case-set commands and the run-record helpers are not fixed in code.
+  The matched runner refuses to run unless `baseline.py`, `matched.py`, `reference.py` and
+  `run_records.py` match the private freeze record's SHA-256 values, and the annotation tool
+  checks `annotation.py` against the revision-three mask freeze, so a fix would change the
+  code the study ran. Checked: a fix in the style of #46 passed every check but changed
+  four of those pinned files and `annotation.py`.
+
 - **ARGUS runs on Python 3.15.** `.python-version`, which CI, local runs and the Docker build
   read, `requires-python`, the Ruff and mypy targets, the Docker base image
   (`python:3.15.3-slim-trixie`, pinned by digest) and the README move from 3.14. The lock
