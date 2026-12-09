@@ -21,6 +21,7 @@ logger = get_logger("tool.explain_decision")
 # The analyst explanation's length and sampling, for a model that takes them (`ChatModel.limits`).
 MAX_TOKENS = 250
 TEMPERATURE = 0.2
+MAX_DISPLAY_FINDINGS = 5
 
 SANCTIONS_TEXT = {
     "potential_match": "potential match, not yet confirmed or cleared by a person",
@@ -66,6 +67,33 @@ def analyst_request(
     regulatory_triggers: list,
 ) -> AnalystRequest:
     """The prompt the Compliance agent sends for a case, and its fallback text."""
+    entity_label = (
+        f"{entity.get('name')} ({entity.get('type')}, jurisdiction: {entity.get('jurisdiction')})"
+    )
+    findings_text = (
+        "\n".join(f"- {finding}" for finding in key_findings[:MAX_DISPLAY_FINDINGS])
+        or "- No material findings"
+    )
+    prompt = analyst_prompt(
+        entity_label, risk_summary, dimension_scores, findings_text, regulatory_triggers
+    )
+    fallback = _fallback_explanation(
+        risk_summary.get("overall_risk_tier", "UNKNOWN"),
+        key_findings,
+        risk_summary.get("tier_basis") == "sanctions_match",
+        risk_summary.get("edd_required", False),
+    )
+    return AnalystRequest(prompt, fallback)
+
+
+def analyst_prompt(
+    entity_label: str,
+    risk_summary: dict,
+    dimension_scores: dict,
+    findings_text: str,
+    regulatory_triggers: list,
+) -> str:
+    """Render the shared analyst instructions, decision and regulatory passages."""
     tier = risk_summary.get("overall_risk_tier", "UNKNOWN")
     score = risk_summary.get("overall_risk_score", 0)
     held = risk_summary.get("tier_basis") == "sanctions_match"
@@ -77,9 +105,6 @@ def analyst_request(
     sanctions = SANCTIONS_TEXT.get(risk_summary.get("sanctions_screening", ""), "not reported")
     edd = risk_summary.get("edd_required", False)
 
-    findings_text = (
-        "\n".join(f"- {finding}" for finding in key_findings[:5]) or "- No material findings"
-    )
     regs_text = (
         "\n".join(f"- {trigger.get('rule', '')[:100]}" for trigger in regulatory_triggers[:3])
         or "- No regulatory triggers"
@@ -96,9 +121,9 @@ def analyst_request(
         ]
     )
 
-    prompt = f"""You are a senior KYC compliance analyst writing a risk assessment note.
+    return f"""You are a senior KYC compliance analyst writing a risk assessment note.
 
-Entity: {entity.get("name")} ({entity.get("type")}, jurisdiction: {entity.get("jurisdiction")})
+Entity: {entity_label}
 Risk Score: {score}/100
 Risk Tier: {tier}
 Tier set by: {tier_basis}
@@ -127,8 +152,6 @@ Rules:
 - Do NOT use bullet points or numbered lists.
 - Do NOT start with 'The entity'.
 - Be direct and professional."""
-
-    return AnalystRequest(prompt, _fallback_explanation(tier, key_findings, held, edd))
 
 
 def _error(exc: Exception) -> str:
