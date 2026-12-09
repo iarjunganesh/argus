@@ -62,7 +62,7 @@
 [![Vercel Hobby](https://img.shields.io/badge/Vercel-Hobby-000000?logo=vercel&logoColor=white)](https://vercel.com/pricing)
 
 <!-- Row 4 — backend and toolchain. -->
-[![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/Python-3.15-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.163-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![Pydantic](https://img.shields.io/badge/Pydantic-2.14_contracts-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 [![uv](https://img.shields.io/badge/uv-locked-DE5FE9?logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
@@ -240,9 +240,9 @@ model output is read ([the protocol](docs/research/study-protocol.md)). It asks 
 | --- | --- |
 | Typed findings and the decision record every arm is checked against | ✅ Done (16 November 2026) |
 | The protocol, the model and the budget | ✅ Model and budget approved on 22 November 2026; protocol frozen on 25 November 2026 |
-| Week 1: a baseline of today's explanation (six demo scenarios, arm A, five repeats) | 🔧 Command and spending stop built; the first model run is next |
-| Week 2: the case set, the per-case references and the minimised input | Planned |
-| Week 3: arms A, B and C on every case | Planned |
+| Week 1: a baseline of today's explanation (six demo scenarios, arm A, five repeats) | ✅ Recorded on 25 November 2026: 24 model outputs and six failed items |
+| Week 2: the case set, the per-case references and the minimised input | 🔧 Built and checked locally. Author review of the original references remains open |
+| Week 3: arms A, B and C on every case | 🔧 Both runs verified locally. The confirmatory blinding check used 159 held-out model outputs and failed the masking-artifact criterion. Annotation is on hold |
 | Week 4: the injection and missing-step pairs | Planned |
 | Week 5: one targeted improvement, rerun, with its regressions reported | Planned |
 | Week 6: the technical report and a summary article, with the run files to reproduce them | Planned |
@@ -326,7 +326,7 @@ Runs locally without any cloud account, on the local data plane: synthetic data,
 memory. The six demo scenarios use their recorded profiles.
 
 Requires [uv](https://docs.astral.sh/uv/). It installs the Python version pinned in
-`.python-version` (3.14) and the locked dependencies.
+`.python-version` (3.15) and the locked dependencies.
 
 ```bash
 git clone https://github.com/iarjunganesh/argus.git

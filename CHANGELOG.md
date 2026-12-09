@@ -13,7 +13,71 @@ are listed in [`archive/hackathon-2026/README.md`](archive/hackathon-2026/README
 
 ## [Unreleased]
 
+### Documentation
+
+- A technical report on the stopped evaluation is drafted for author review. It gives
+  separate accounts of the design, execution, blinding check, stop before annotation and
+  reproduction, and stays outside the repository until it is published. Checked: its ten A4
+  pages render without overlapping text; the author's offline verifier rebuilt both matched
+  request plans and checked the retained baseline and matched-run file seals; and its ten
+  references were checked against their public pages (the FATF page refused automated
+  access, so its title and date were confirmed from search results).
+
+- The research index now records the confirmatory stop before annotation and distinguishes
+  original from confirmatory reference review. Checked against the signed amendments,
+  worksheet completion and the handoff's run history.
+
+- The Week 3 confirmatory run completed and verified on 8 December. Closeout verified the
+  request plan, returned model version, run seals and ledger. A dated amendment approved
+  one blinding check on the 159 available held-out model outputs. The check failed the
+  masking-artifact criterion and the study stopped before annotation.
+
+- The 7 December handoff records the open dependency update and alerts, the live deployment
+  check and the pending confirmatory approval. Checked against GitHub, the public site and
+  API health, and the ten saved study anchors.
+
 ### Added
+
+- **The Week 3 confirmatory cases and matched plan replay offline.** The fresh synthetic
+  cases have distinct identifiers and code-derived references, with every evidence link
+  resolved. The frozen runner accepted the cases and reproduced the original and confirmatory
+  plans. The replacement symmetric mask passed the tuning checks and invented regression
+  tests for reviewer references. The separate production-path load harness passed its offline
+  plan replay and mock transport tests for retries, fallback, model version and budget stops.
+
+- **Annotation preparation uses the sealed Week 3 records.** The packet has per-fact and
+  per-uncertain-fact slots. The answer key is released only for labels that fill every
+  slot and still match a lock receipt written before release, and the labels, packet and
+  key can be checked against that lock before analysis. A control sheet for the arm C
+  template outputs, which are not blinded, locks the same way without an arm-guess slot,
+  while a packet still needs every arm guess. Tier and score checks skip ratings
+  and scores that describe a risk dimension rather than the case. The mask was tuned on
+  the tuning split, frozen and measured once on held-out outputs. Protected tokens matched
+  across all 240 model outputs, and the mask missed the proposed blinding threshold.
+  Checked with synthetic fixtures (blank, invalid and unmatched labels; labels or packet
+  changed after the lock; a control sheet with and without an arm guess; dimension ratings
+  and scores) and the frozen input replay. The
+  saved structural records and pooled parser counts predate the narrower checks.
+
+- **The matched runner prepares three arms against the frozen case set.** It verifies its
+  case, reference and source pins, and records the case split with each item. Model attempts
+  use the study ledger and a separate cap, and an unexpected model version stops dispatch.
+  Checked offline and by replaying 264 input records and 24 fixed-template outputs from the
+  private source snapshot.
+
+- **Study runs preserve their plan and evidence from start to closeout.** The baseline writes
+  the pinned plan before a model request, seals the outcome files and indexes each event
+  separately. Closeout distinguishes unstarted items, recorded failures, fallback outputs,
+  settled cost and retained reservations. Checked with an interruption test, budget-stop
+  tests and a zero-cost run through the CLI.
+
+- **The study has a first model baseline and a reproducible case set.** The week 1 baseline
+  saved 24 model outputs and six failed items across 30 planned items. The seeded generator
+  produces 24 separate study cases and references drawn from production's typed findings,
+  evidence and decision record. Arm B combines the same analyst instructions with bounded
+  facts and returns their identifiers for the request record. Checked against the baseline
+  request and response records, the spending ledger, a reproducible case export and offline
+  prompt tests on the eight tuning cases. All 30 saved arm A prompts match the current builder.
 
 - **ARGUS can be cited by DOI.** Zenodo archived `v0.1.0` as 10.5281/zenodo.24292414; the concept DOI
   10.5281/zenodo.24292413 always resolves to the latest version. The README's new "Citing ARGUS" section
@@ -144,6 +208,35 @@ are listed in [`archive/hackathon-2026/README.md`](archive/hackathon-2026/README
 
 ### Changed
 
+- **The study code stays as it ran.** SonarQube Cloud's eight path traversal findings in the
+  annotation, label and case-set commands and the run-record helpers are accepted there, not
+  fixed in code. The matched runner refuses to run unless `baseline.py`, `matched.py`,
+  `reference.py` and `run_records.py` match the private freeze record's SHA-256 values, and
+  the annotation tool checks `annotation.py` against the revision-three mask freeze, so a fix
+  would change the code the study ran. Four review findings in the same code (the mask's
+  handling of reviewer phrases, structural measurement of the template controls, key
+  verification and the repeat comparison) are recorded in `HANDOFF.md` for any new round.
+  Checked: a fix in the style of #46 passed every check but changed four of those pinned files
+  and `annotation.py`; each review finding was reproduced or traced in the code.
+
+- **ARGUS runs on Python 3.15.** `.python-version`, which CI, local runs and the Docker build
+  read, `requires-python`, the Ruff and mypy targets, the Docker base image
+  (`python:3.15.3-slim-trixie`, pinned by digest) and the README move from 3.14. The lock
+  moves msgspec to 0.22.0 and PyYAML to 6.0.4, the first releases with Python 3.15 wheels.
+  Checked: the project's wheel check finds Python 3.15 wheels for every locked package on
+  Windows and Linux, `uv sync --locked --no-build` installs on Windows, and the tests (100%
+  coverage), Ruff, mypy and the docs, version and asset checks pass on Python 3.15.3. The
+  Docker image was not built locally.
+
+- **The study status recorded the confirmatory approval gate on 7 December.** At that
+  checkpoint, the original matched run was complete locally and the fresh confirmatory run
+  awaited author approval under the signed amendment. Checked against the saved Stop 1
+  integrity records and the worksheet as it stood that day.
+
+- **The README and handoff record the protocol freeze on 25 November.** The README gives the
+  freeze date and the handoff names the commit that froze it, `ca4ed18`. Checked against the
+  merged protocol and the protocol commit in the 30-item offline baseline manifest.
+
 - **The study protocol is frozen.** The maintainer approved it on 25 November with a single
   annotator (no second annotator, so agreement is not measured and the report says so) and
   without the optional uncapped raw arm. Its status line says "frozen", section 16 records the
@@ -163,7 +256,7 @@ are listed in [`archive/hackathon-2026/README.md`](archive/hackathon-2026/README
   is and why an explanation must keep the facts, in place of two invented stories, and cites the
   World Bank's Global Findex 2025 (about 1.3 billion adults without an account, not 2021's 1.4
   billion) and the FATF's project on its standards' unintended consequences. It shows the web UI
-  in two screenshots, light and dark (`assets/screenshots/`), gives every demo scenario its score
+  in two views, each in light and dark (`assets/screenshots/`), gives every demo scenario its score
   and tier, and sets out the study's questions, design and progress. Checked: the scores and
   tiers match `tests/fixtures/demo_scenarios.json`; the study's figures match the protocol; the
   screenshots come from a local run on 25 November with no model, labelled as such;
@@ -233,6 +326,11 @@ are listed in [`archive/hackathon-2026/README.md`](archive/hackathon-2026/README
   then signed in as that identity.
 
 ### Fixed
+
+- **The study plan and baseline guide match the frozen protocol and the spending stop.** The
+  plan distinguishes the six baseline demos from the 24 study cases. The guide links to a
+  working Azure price query and explains how retries and settled costs count toward the ceiling.
+  Checked against the frozen protocol, the three Azure retail meters and the 30 offline requests.
 
 - **The Python upgrade check no longer asks for wheels a platform never installs.** It required
   a Windows and a Linux wheel of every locked package, so `uvloop`, which the lock installs

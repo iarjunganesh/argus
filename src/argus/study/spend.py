@@ -130,6 +130,7 @@ class Ledger:
     def _read(self) -> None:
         self._phase: dict[str, str] = {}
         self._amount: dict[str, Decimal] = {}
+        self._settled: set[str] = set()
         if self.path.exists():
             lines = self.path.read_text(encoding="utf-8").splitlines()
             for number, line in enumerate(lines, start=1):
@@ -146,8 +147,11 @@ class Ledger:
             if not isinstance(entry["phase"], str):
                 raise ValueError("a reservation needs its phase")
             self._phase[key] = entry["phase"]
+            self._settled.discard(key)
         elif event != "settled" or key not in self._phase:
             raise ValueError(f"unknown entry {event!r} for {key!r}")
+        else:
+            self._settled.add(key)
         self._amount[key] = amount
 
     def _write(self, entry: dict) -> None:
@@ -189,6 +193,20 @@ class Ledger:
         """The study's total and the phase's, each attempt at its settled cost or reservation."""
         in_phase = (amount for key, amount in self._amount.items() if self._phase[key] == phase)
         return {"study": sum(self._amount.values(), Decimal(0)), phase: sum(in_phase, Decimal(0))}
+
+    def for_run(self, run_id: str) -> dict[str, int | str]:
+        """Separate reported usage from retained reservations for one run."""
+        attempts = {key for key in self._amount if key.startswith(f"{run_id}/")}
+        settled = attempts & self._settled
+        usage = sum((self._amount[key] for key in settled), Decimal(0))
+        retained = sum((self._amount[key] for key in attempts - settled), Decimal(0))
+        return {
+            "reserved_attempts": len(attempts),
+            "settled_attempts": len(settled),
+            "settled_usd": usd(usage),
+            "retained_usd": usd(retained),
+            "counted_usd": usd(usage + retained),
+        }
 
     def reserve(self, key: str, phase: str, amount: Decimal) -> str | None:
         """Reserve an attempt's upper bound; returns the ceiling it would pass, recording

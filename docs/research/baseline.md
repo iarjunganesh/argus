@@ -1,21 +1,26 @@
 # The week 1 baseline command
 
-Status: **command built on 2026-11-22, spending stop added on 2026-11-25; no model baseline has
-been captured.** The protocol it follows was frozen on 2026-11-25
+Status: **model baseline captured on 2026-11-25.** The command was built on 2026-11-22 and its
+spending stop was added on 2026-11-25. The protocol it follows was frozen on 2026-11-25
 ([`study-protocol.md`](study-protocol.md), section 16).
+
+The first paid run recorded 24 model outputs and six failed items across 30 planned items.
+Every demo had at least three model outputs. All successful replies reported
+`gpt-5.4-mini-2026-03-17`. The ledger counts both reported usage and retained reservations
+from rate-limit and connection errors.
 
 The command captures today's analyst explanation (arm A) for the six demo scenarios, five times
 each, with the exact prompt, the model configuration and who wrote each output:
 
 ```sh
 uv run python -m argus.study.baseline --out <folder> [--repeats 5]
-    [--prices <prices.json> --ledger <spend.jsonl>]
+    [--prices <prices.json> --ledger <spend.jsonl>] [--related-run <run-id>]
 ```
 
 The last line of standard output gives the run's folder,
 `<folder>/baseline-<UTC time>-<suffix>/`. Each run gets its own folder. The command exits with
 0 when the run finished, 1 when it stopped at a spending ceiling (the reason is on standard
-error and in the manifest), and 2 when it refused to start.
+error and in the manifest), and 2 on a configuration or file error.
 
 ## What it runs
 
@@ -57,8 +62,9 @@ or a link, is refused, because an agent may choose the command's arguments.
   ```
 
   These are the Data Zone Standard rates for `gpt-5.4-mini` in Sweden Central checked on
-  2026-11-22 and again on 2026-11-25 (the protocol's link, meters `5.4 mini Inp Dz`,
-  `5.4 mini cd Inp Dz` and `5.4 mini Opt Dz`).
+  2026-11-22 and again on 2026-11-25. Use the
+  [Azure retail price query](https://prices.azure.com/api/retail/prices?currencyCode=%27USD%27&api-version=2023-01-01-preview&$filter=armRegionName%20eq%20%27swedencentral%27%20and%20productName%20eq%20%27Azure%20OpenAI%20GPT5%27%20and%20contains%28meterName%2C%20%275.4%20mini%27%29)
+  with the three consumption SKUs `5.4 mini Inp Dz`, `5.4 mini cd Inp Dz` and `5.4 mini Opt Dz`.
 - **The ledger** is one file of JSON lines for the whole study, so its totals carry across runs
   and restarts. Use the same file for every run; a new file starts the study's total at zero.
   It is created on the first attempt.
@@ -77,10 +83,10 @@ or a link, is refused, because an agent may choose the command's arguments.
 - **The stop.** A reservation that would take the study's total past US$20, or week 1's past
   US$2, is not made: the run sends nothing more, writes what ran, and records the stop.
 
-At the 2026-11-22 rates, each demo prompt's attempt reserves about US$0.021. Week 1's 30 items
-reserve about US$0.64 in all, and even if all 90 possible attempts failed and kept their full
-reservations, the run would count US$1.91 against week 1's US$2. A second full week 1 run would
-not fit under that ceiling.
+At the rates rechecked on 2026-11-25, the 30 first attempts reserve about US$0.64 in total. If
+all 90 possible attempts keep their full reservations, the run counts about US$1.91 against
+week 1's US$2. The cost settled for one run determines how much of the ceiling is available
+for any later run.
 
 ## What a run holds
 
@@ -88,7 +94,8 @@ The records of protocol section 13:
 
 | File | What it holds |
 | --- | --- |
-| `manifest.json` | Run ID, start and end times, the ARGUS commit and whether tracked files had changed, the protocol's last commit, the policy version, each case's SHA-256 hash and the case set's, the arm, repeats, retries and the client's own retries (0), the model configuration (provider, model, whether it reasons, its length and sampling settings), the prices with their source and check date, the spend (the ceilings, the ledger's totals before and after the run, and where it stopped, if it did) and the outcome counts |
+| `plan.json` | Written before dispatch. The run ID, ARGUS and protocol commits, relevant source SHA-256 hashes, policy version, ordered case IDs and payload hashes, case set hash, arm, planned items, retry settings, model, sourced prices and starting ledger position |
+| `manifest.json` | The plan plus the closeout status, planned, recorded, unstarted, sent, usable, failed and fallback counts, actual request attempts, settled and retained spend, ledger reconciliation, and SHA-256 hashes of the plan and both JSONL files |
 | `requests.jsonl` | Per item (case, arm, repeat): the exact request (model, messages, settings), whether it was sent, the input exposure and the regulatory passages retrieved |
 | `responses.jsonl` | Per item: the outcome (`model`, `fallback` or `failed`), the explanation source, the text, the response's model and ID, the usage, the latency, and each attempt's error and, in a run with a model, what it counted against the ceilings |
 
@@ -99,3 +106,11 @@ after case-folding and collapsing spaces (section 9.1). No secret, endpoint or k
 A model output in arm A counts only when its outcome is `model`; `fallback` and `failed` items
 are excluded and counted (section 11). A run that stopped at a ceiling reports its partial
 results as such.
+
+Use an ignored directory such as `.local/study/runs` for `--out`. Its `run-index/` has
+write-once `<run-id>.started.json` and `<run-id>.closed.json` entries that hash the plan
+and final manifest respectively. If the process is interrupted, inspect the plan, any
+completed item records and the ledger together. An in-flight attempt may have a retained
+reservation with no recorded response. A separate follow-up can refer to the original with
+`--related-run` and gets its own ID. The baseline's protocol still governs when a paid
+follow-up is allowed.

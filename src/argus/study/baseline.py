@@ -5,11 +5,13 @@ recorded agent responses), so the prompt is the one production sends, built by t
 code (`analyst_request`) and sent by it (`request_explanation`). A run writes the records of the
 study protocol, section 13, into a folder of its own:
 
-- `manifest.json`: run ID, times, ARGUS and protocol commits, policy version, case hashes, arm,
-  model configuration, prices and spend;
+- `plan.json`: written before dispatch, with the pinned cases, sources, model and spending rules;
+- `manifest.json`: counts, spend and hashes after completion or a budget stop;
 - `requests.jsonl`: every request, with its item key, input exposure and regulatory passages;
 - `responses.jsonl`: every response, with its outcome, explanation source, usage, latency and
   each attempt's error and spend.
+
+A write-once index under the output directory records the start and closeout separately.
 
     uv run python -m argus.study.baseline --out <folder> [--repeats 5]
         [--prices <prices.json> --ledger <spend.jsonl>]
@@ -27,9 +29,11 @@ import argparse
 import asyncio
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
+from collections.abc import Awaitable, Callable
 from contextlib import nullcontext
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
@@ -47,9 +51,12 @@ from argus.agents.compliance.tools.explain_decision import (
     request_explanation,
 )
 from argus.agents.orchestrator.agent import PARALLEL_AGENTS, compliance_payload, demo_response
-from argus.data_plane import configured_backend
+from argus.data_plane import configured_backend, corpus
 from argus.findings import POLICY_VERSION, FindingSet
+from argus.study import run_records, spend
+from argus.study.run_records import close_run, sha256, start_run
 from argus.study.spend import Ledger, Prices, cost, upper_bound, usd
+from argus.utils import demo_profiles
 from argus.utils.demo_profiles import SYNTHETIC_DEMO_CASES, get_demo_profile
 
 ARM = "A"
@@ -89,11 +96,18 @@ class Meter:
     ledger: Ledger
     # The model's length settings, which bound an attempt's output.
     settings: dict
+    phase: str = PHASE
+    run_id: str = ""
+    run_ceiling: Decimal | None = None
 
     def reserve(self, key: str, prompt: str) -> tuple[Decimal, str | None]:
         """The attempt's reservation, and the ceiling it would pass (None once reserved)."""
         bound = upper_bound(self.prices, prompt, self.settings)
-        return bound, self.ledger.reserve(key, PHASE, bound)
+        if self.run_ceiling is not None:
+            spent = Decimal(self.ledger.for_run(self.run_id)["counted_usd"])
+            if spent + bound > self.run_ceiling:
+                return bound, "run"
+        return bound, self.ledger.reserve(key, self.phase, bound)
 
     def settle(self, key: str, bound: Decimal, call: ExplanationCall) -> Decimal:
         """What the attempt counts against the ceilings: its cost, or its whole reservation
@@ -207,7 +221,11 @@ def _model_configuration() -> dict:
 
 
 async def _attempts(
-    analyst: AnalystRequest, retries: int, meter: Meter | None, key: str
+    analyst: AnalystRequest,
+    retries: int,
+    meter: Meter | None,
+    key: str,
+    pace: Callable[[], Awaitable[None]] | None = None,
 ) -> Attempts:
     done = Attempts()
     # The client's own retries are off, so this loop alone decides how often a request is sent.
@@ -220,6 +238,8 @@ async def _attempts(
         if ceiling is not None:
             done.stop = {"ceiling": ceiling, "reservation_usd": usd(bound)}
             break
+        if pace is not None:
+            await pace()
         call = await request_explanation(analyst, client_retries=CLIENT_RETRIES)
         done.calls.append(call)
         done.spent.append(meter.settle(attempt, bound, call))
@@ -309,6 +329,7 @@ async def run_baseline(
     run_id: str | None = None,
     prices: Prices | None = None,
     ledger: Ledger | None = None,
+    related_run: str | None = None,
 ) -> Path:
     """Run arm A on the cases and write the run's records; returns the run's folder.
 
@@ -321,11 +342,19 @@ async def run_baseline(
     meter = _meter(model, prices, ledger)
     cases = demo_cases() if cases is None else cases
     run_id = run_id or f"baseline-{datetime.now(UTC):%Y%m%dT%H%M%SZ}-{uuid4().hex[:6]}"
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", run_id) or run_id.casefold() == "run-index":
+        raise ValueError("Run ID must be a single alphanumeric name with optional '-' or '_'.")
+    if repeats < 0:
+        raise ValueError("Repeats cannot be negative.")
+    if len({case.case_id for case in cases}) != len(cases):
+        raise ValueError("Case IDs must be unique within a run.")
     # The run holds the ledger throughout, and reads it afresh first: another run may have spent
     # since it was opened, and none may spend alongside it.
     with ledger.held(run_id) if ledger else nullcontext():
+        if ledger is not None and ledger.for_run(run_id)["reserved_attempts"]:
+            raise ValueError(f"Run {run_id} already has spending records. Use a new run ID.")
         return await _write_run(
-            out_dir, run_id, repeats, retries, cases, model, prices, ledger, meter
+            out_dir, run_id, repeats, retries, cases, model, prices, ledger, meter, related_run
         )
 
 
@@ -339,6 +368,7 @@ async def _write_run(
     prices: Prices | None,
     ledger: Ledger | None,
     meter: Meter | None,
+    related_run: str | None,
 ) -> Path:
     started_at = _now()
     run_dir = out_dir / run_id
@@ -347,24 +377,44 @@ async def _write_run(
     listed = [{"case_id": c.case_id, **c.request, "hash": case_hash(c)} for c in cases]
     set_hash = hashlib.sha256(_canonical([c["hash"] for c in listed]).encode("utf-8")).hexdigest()
     before = _usd(ledger.totals(PHASE)) if ledger else {}
-    manifest: dict[str, object] = {
+    planned_items = len(cases) * repeats
+    plan = {
         "run_id": run_id,
         "kind": "week 1 baseline",
+        "status": "started",
+        "related_run": related_run,
         "arm": ARM,
         "started_at": started_at,
         "argus_commit": git("rev-parse", "HEAD"),
         "argus_tree_changed": bool(git("status", "--porcelain", "--untracked-files=no")),
         "protocol_commit": git("log", "-1", "--format=%H", "--", PROTOCOL),
         "policy_version": POLICY_VERSION,
+        "source_files_sha256": {
+            name: sha256(Path(source))
+            for name, source in (
+                ("runner", __file__),
+                ("run_records", run_records.__file__),
+                ("spend", spend.__file__),
+                ("analyst_template", explain_decision.__file__),
+                ("compliance", compliance.__file__),
+                ("demo_profiles", demo_profiles.__file__),
+                ("regulatory_corpus", corpus.__file__),
+            )
+        },
         "data_backend": "local",
         "case_set": {"hash": set_hash, "cases": listed},
+        "planned_items": planned_items,
         "repeats": repeats,
         "retries": retries,
         "client_retries": CLIENT_RETRIES,
         "model": model,
         "prices": prices.record() if prices else None,
+        "spend": _spend_record(ledger, before, None),
     }
+    start_run(run_dir, plan)
     counts = {"items": 0, "model": 0, "fallback": 0, "failed": 0}
+    sent_items = sent_attempts = metered_attempts = 0
+    recorded_spend = Decimal(0)
     stopped: dict | None = None
     with (
         (run_dir / "requests.jsonl").open("w", encoding="utf-8") as requests,
@@ -388,6 +438,13 @@ async def _write_run(
                     requests.write(_canonical(record) + "\n")
                     response = _response_record(item, at, done, metered=meter is not None)
                     responses.write(_canonical(response) + "\n")
+                    requests.flush()
+                    responses.flush()
+                    attempts_sent = sum(call.request is not None for call in done.calls)
+                    sent_items += int(attempts_sent > 0)
+                    sent_attempts += attempts_sent
+                    metered_attempts += len(done.spent)
+                    recorded_spend += sum(done.spent)
                     counts["items"] += 1
                     counts[response["outcome"]] += 1
                 if stopped is not None:
@@ -395,12 +452,33 @@ async def _write_run(
             if stopped is not None:
                 break
 
-    manifest["ended_at"] = _now()
-    manifest["counts"] = counts
-    manifest["spend"] = _spend_record(ledger, before, stopped)
-    (run_dir / "manifest.json").write_text(
-        json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-    )
+    manifest = {
+        **plan,
+        "status": "budget_stopped" if stopped is not None else "completed",
+        "ended_at": _now(),
+        "counts": counts,
+        "progress": {
+            "planned_items": planned_items,
+            "recorded_items": counts["items"],
+            "unstarted_items": planned_items - counts["items"],
+            "sent_items": sent_items,
+            "sent_attempts": sent_attempts,
+            "usable_outputs": counts["model"],
+            "failed_items": counts["failed"],
+            "fallback_items": counts["fallback"],
+        },
+        "spend": _spend_record(ledger, before, stopped),
+    }
+    if ledger is not None:
+        accounted = ledger.for_run(run_id)
+        manifest["spend_reconciliation"] = {
+            **accounted,
+            "matches_recorded_spend": (
+                accounted["reserved_attempts"] == metered_attempts
+                and Decimal(accounted["counted_usd"]) == recorded_spend
+            ),
+        }
+    close_run(run_dir, manifest)
     return run_dir
 
 
@@ -424,6 +502,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--out", type=Path, required=True, help="folder to write the run into")
     parser.add_argument("--repeats", type=int, default=REPEATS, help="repeats per scenario")
+    parser.add_argument("--related-run", help="original run ID for a separate follow-up")
     parser.add_argument(
         "--prices",
         help="token prices per million, with source and check date (JSON), in this folder",
@@ -437,7 +516,13 @@ def main(argv: list[str] | None = None) -> int:
         prices = Prices.load(inside_working_directory(args.prices)) if args.prices else None
         ledger = Ledger(inside_working_directory(args.ledger)) if args.ledger else None
         run_dir = asyncio.run(
-            run_baseline(args.out, repeats=args.repeats, prices=prices, ledger=ledger)
+            run_baseline(
+                args.out,
+                repeats=args.repeats,
+                prices=prices,
+                ledger=ledger,
+                related_run=args.related_run,
+            )
         )
     except (RuntimeError, ValueError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)

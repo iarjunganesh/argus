@@ -95,8 +95,9 @@ Two prerequisites establish the study's reference data:
    protocol ([`research/study-protocol.md`](research/study-protocol.md)) was frozen on
    2026-11-25. The [week 1 baseline command](research/baseline.md) merged on 2026-11-22 (#44)
    and produced 30 fallback outputs in an offline check. The model and the spending ceilings
-   were approved on 2026-11-22, and the command enforces the ceilings since 2026-11-25. No
-   model baseline has been captured yet.
+   were approved on 2026-11-22, and the command enforces the ceilings since 2026-11-25. The
+   first paid run on 2026-11-25 recorded 24 model outputs and six failed items across the 30
+   planned items.
    Design: "Shared rule and decision record" in
    [`research/study-data-design.md`](research/study-data-design.md).
 
@@ -105,7 +106,7 @@ study. The study runs locally through the local data plane.
 
 ## Scope and architecture
 
-Keep the existing ARGUS flow as the baseline. Hold the deterministic findings, score and tier fixed in every comparison; only the model's input and the injected conditions vary. Improve one explanation path. Preserve the underlying finding, evidence references, uncertainty, and human-review status.
+Keep the existing ARGUS flow as the baseline. Hold the deterministic findings, score and tier fixed across the arms for each case. A missing-step variant can change the deterministic result and gets its own reference. Improve one explanation path and preserve the underlying findings, evidence references, uncertainty and human-review status.
 
 ### Core: the matched explanation study
 
@@ -113,8 +114,16 @@ The procedures, case strata, arms, measures and analysis are fixed in the study 
 [`research/study-protocol.md`](research/study-protocol.md) (frozen on 2026-11-25). Where it is
 more specific than this outline, the protocol governs.
 
-1. **Baseline.** Capture today's analyst explanation for every case, with the exact prompt, model
-   configuration and `explanation_source`.
+The original matched run is complete locally. The author signed a dated amendment on
+2026-11-28 that assigns the primary analysis to a fresh confirmatory run. That run completed and
+verified on 2026-12-08. An amendment approved before measurement allowed a one-time blinding
+check on the 159 available held-out model outputs. The check failed the masking-artifact
+criterion and the study stopped before annotation. The original held-out cases remain
+exploratory. See the [current state and next step](../HANDOFF.md#next-step).
+
+1. **Baseline.** Capture today's analyst explanation for the six existing demo cases, five times
+   each, with the exact prompt, model configuration and `explanation_source`. In week 3, run arm A
+   again on the separate study case set for the matched comparison.
 2. **Reference.** For each case, write down from the typed findings what a faithful explanation
    must contain: required findings, evidence references, uncertainty and review status. Define
    this before reading any generated output.
@@ -208,7 +217,10 @@ in [`HANDOFF.md`](../HANDOFF.md).
 
 ## Evaluation design
 
-Start with roughly 20–30 synthetic cases for a pilot, explicitly acknowledging that this is a small study. Include straightforward findings, missing evidence, conflicting findings, ambiguous matches, and cases requiring human review. Expand only when a specific unanswered question warrants it.
+Use the frozen protocol's 24 synthetic cases across eight strata, with 8 tuning cases and 16 held
+out. The six demo cases used for the week 1 baseline sit outside that case set. The pilot includes
+straightforward findings, missing evidence, conflicting findings, ambiguous matches and cases
+requiring human review.
 
 For each case, record required facts, available evidence, uncertainty, and permitted next steps. Define these before judging generated outputs.
 

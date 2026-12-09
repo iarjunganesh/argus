@@ -1,5 +1,7 @@
 """The study's week 1 baseline: today's analyst explanation for the six demo scenarios (arm A)."""
 
+import asyncio
+import hashlib
 import json
 import re
 import shutil
@@ -234,6 +236,99 @@ async def test_an_existing_run_is_never_overwritten(tmp_path):
         await baseline.run_baseline(tmp_path, repeats=1, run_id="baseline-taken")
 
 
+@pytest.mark.parametrize(
+    ("kwargs", "reason"),
+    [
+        ({"run_id": "../outside"}, "Run ID"),
+        ({"run_id": "RUN-INDEX"}, "Run ID"),
+        ({"repeats": -1}, "Repeats"),
+        ({"cases": baseline.demo_cases()[:1] * 2}, "Case IDs"),
+    ],
+)
+async def test_an_invalid_plan_leaves_no_run(tmp_path, kwargs, reason):
+    with pytest.raises(ValueError, match=reason):
+        await baseline.run_baseline(tmp_path, **kwargs)
+    assert not list(tmp_path.iterdir())
+
+
+async def test_a_previous_paid_run_id_cannot_be_reused_in_another_folder(tmp_path, budget):
+    budget["ledger"].reserve("earlier/demo-1/A/1/1", "week 1", Decimal("0.01"))
+    with pytest.raises(ValueError, match="already has spending records"):
+        await baseline.run_baseline(tmp_path / "another", run_id="earlier", **budget)
+    assert not (tmp_path / "another").exists()
+
+
+async def test_plan_and_start_entry_survive_an_interruption(tmp_path, monkeypatch, budget):
+    run = tmp_path / "interrupted"
+    index = tmp_path / "run-index"
+    llm = FakeLLM(content="Explained.", response={"usage": USAGE})
+    monkeypatch.setattr(ed, "get_chat_model", llm.model())
+    original = baseline.request_explanation
+
+    async def interrupt_second(analyst, **settings):
+        plan = json.loads((run / "plan.json").read_text(encoding="utf-8"))
+        assert plan["run_id"] == "interrupted"
+        assert plan["planned_items"] == 2
+        assert plan["spend"]["before_usd"] == {"study": "0", "week 1": "0"}
+        assert plan["spend"]["ceilings_usd"] == {"study": "20", "week 1": "2"}
+        assert (index / "interrupted.started.json").is_file()
+        if llm.calls:
+            assert len(_lines(run / "responses.jsonl")) == 1
+            raise asyncio.CancelledError
+        return await original(analyst, **settings)
+
+    monkeypatch.setattr(baseline, "request_explanation", interrupt_second)
+    with pytest.raises(asyncio.CancelledError):
+        await baseline.run_baseline(
+            tmp_path, repeats=2, cases=baseline.demo_cases()[:1], run_id=run.name, **budget
+        )
+
+    assert (run / "plan.json").is_file()
+    assert not (run / "manifest.json").exists()
+    assert not (index / "interrupted.closed.json").exists()
+    assert [row["event"] for row in _lines(tmp_path / "spend.jsonl")] == [
+        "reserved",
+        "settled",
+        "reserved",
+    ]
+
+
+async def test_closeout_seals_files_and_links_a_separate_run(tmp_path):
+    run = await baseline.run_baseline(
+        tmp_path,
+        repeats=1,
+        cases=baseline.demo_cases()[:1],
+        run_id="follow-up",
+        related_run="earlier",
+    )
+    plan = json.loads((run / "plan.json").read_text(encoding="utf-8"))
+    manifest, _, _ = _run(run)
+    assert plan["related_run"] == manifest["related_run"] == "earlier"
+    assert plan["source_files_sha256"]
+    assert "ended_at" not in plan
+    assert manifest["status"] == "completed"
+    assert manifest["progress"] == {
+        "planned_items": 1,
+        "recorded_items": 1,
+        "unstarted_items": 0,
+        "sent_items": 0,
+        "sent_attempts": 0,
+        "usable_outputs": 0,
+        "failed_items": 0,
+        "fallback_items": 1,
+    }
+    assert manifest["files_sha256"] == {
+        name: hashlib.sha256((run / name).read_bytes()).hexdigest()
+        for name in ("plan.json", "requests.jsonl", "responses.jsonl")
+    }
+    index = tmp_path / "run-index"
+    start = json.loads((index / "follow-up.started.json").read_text(encoding="utf-8"))
+    close = json.loads((index / "follow-up.closed.json").read_text(encoding="utf-8"))
+    assert start["sha256"] == manifest["files_sha256"]["plan.json"]
+    assert close["sha256"] == hashlib.sha256((run / "manifest.json").read_bytes()).hexdigest()
+    assert close["related_run"] == "earlier"
+
+
 def test_git_details_are_read_where_git_answers(monkeypatch, tmp_path):
     assert re.fullmatch(r"[0-9a-f]{40}", baseline.git("rev-parse", "HEAD") or "")
     # Stop Git from discovering the checkout when pytest's --basetemp is inside it.
@@ -321,6 +416,19 @@ async def test_each_attempt_is_reserved_then_settled_at_what_its_usage_cost(
         "study": 2 * USAGE_COST,
         "week 1": 2 * USAGE_COST,
     }
+    settlement = manifest["spend_reconciliation"]
+    assert {
+        **settlement,
+        "settled_usd": Decimal(settlement["settled_usd"]),
+        "counted_usd": Decimal(settlement["counted_usd"]),
+    } == {
+        "reserved_attempts": 2,
+        "settled_attempts": 2,
+        "settled_usd": Decimal("0.001947"),
+        "retained_usd": "0",
+        "counted_usd": Decimal("0.001947"),
+        "matches_recorded_spend": True,
+    }
 
 
 async def test_a_failed_attempt_keeps_its_whole_reservation(monkeypatch, tmp_path, budget):
@@ -334,6 +442,9 @@ async def test_a_failed_attempt_keeps_its_whole_reservation(monkeypatch, tmp_pat
     assert [e["event"] for e in _lines(tmp_path / "spend.jsonl")] == ["reserved"] * 3
     assert [Decimal(a["spend_usd"]) for a in responses[0]["attempts"]] == [bound] * 3
     assert Decimal(manifest["spend"]["after_usd"]["week 1"]) == 3 * bound
+    assert manifest["spend_reconciliation"]["retained_usd"] == spend.usd(3 * bound)
+    assert manifest["spend_reconciliation"]["settled_attempts"] == 0
+    assert manifest["progress"]["sent_attempts"] == 3
 
 
 async def test_a_reply_without_usage_keeps_its_whole_reservation(monkeypatch, tmp_path, budget):
@@ -388,6 +499,8 @@ async def test_a_run_stops_before_an_attempt_that_would_pass_a_ceiling(
         "reservation_usd": spend.usd(bound),
     }
     assert "ended_at" in manifest
+    assert manifest["status"] == "budget_stopped"
+    assert manifest["progress"]["unstarted_items"] == 2
 
 
 async def test_a_stop_between_retries_records_the_attempts_made(monkeypatch, tmp_path, budget):
