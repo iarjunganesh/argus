@@ -5,8 +5,8 @@ start-of-session check below before any other work. Update Current state, Next s
 log before stopping.
 
 This file is tracked and public. It holds project state only. Drafts and research notes are in
-[`docs/research/`](docs/research/README.md). Only account, billing and machine notes stay in
-the ignored `.local/` folder.
+[`docs/research/`](docs/research/README.md). Account, billing and machine notes and private
+measurement records stay in the ignored `.local/` folder.
 
 Copy/paste initialization prompt (with this repository open):
 
@@ -30,25 +30,24 @@ grounded facts and report what deviates, with file and line:
 3. **The checks that read facts.** `check_docs.py` and `check_versions.py --check` (the
    commands in `AGENTS.md`), and markdownlint as CI's Documentation job runs it
    (`npx markdownlint-cli2 "**/*.md"`, which reads `.markdownlint-cli2.jsonc`).
-4. **The live deployment.** <https://argus.arjunganesh.dev> answers, and so does the API's
-   `/health` (the request wakes it; it scales back to zero about 12 minutes later). Compare with
-   "Live since" below.
+4. **The live deployment.** Check <https://argus.arjunganesh.dev> and the API's `/health`. The
+   request can wake the API. Compare the responses and timings with "Live since" below.
 
 Fix each deviation in the documents, or record it under Open items when it needs the
 maintainer's decision. Fixes reach GitHub only with the maintainer's go-ahead, like any change.
 
-## Current state — 25 November 2026
+## Current state — 9 December 2026
 
-- **Source.** `main` is at `639c835` (#50, the README rewrite), after `1ac83f4` (#49, the
-  protocol freeze), `d419115` (#48, the handoff after #47), `9d4e535` (#47: the handoff after
-  #46 and how a local run signs in to the study model) and `16f124d` (#46: the session checks
-  of 22 and 25 November, the protocol's model and budget, the spending stop and the open items
-  fixed on 25 November). The merged branches are deleted; this file's update is in its own docs
-  pull request (`docs/handoff-after-50`).
+- **Source.** `main` is at `01f751f` (#51, the handoff and README's freeze date), after `639c835`
+  (#50, the README rewrite), `1ac83f4` (#49, the protocol freeze), `d419115` (#48, the handoff
+  after #47), `9d4e535` (#47, the study sign-in and handoff) and `16f124d` (#46, the spending
+  stop and other follow-ups). GitHub has `main` and one active Dependabot branch, for
+  [PR #52](https://github.com/iarjunganesh/argus/pull/52), the only PR opened since the
+  5 December session. No PRs merged in that interval, and no merged branches remain to delete.
 - **The README leads with what ARGUS tests and where it is heading (#50).** The tagline is
   "Rules decide. A language model explains. A person reviews."; the opening cites Global
   Findex 2025 and the FATF's unintended-consequences project in place of two invented stories;
-  two screenshots of the report, light and dark, are in `assets/screenshots/`; every demo
+  two views of the report, each in light and dark, are in `assets/screenshots/`; every demo
   scenario shows its score and tier; and the study's questions, design and progress are set out.
 - **The week 1 baseline command (#44) and its spending stop (#46) are merged.** `python -m argus.study.baseline` runs arm A on the six demo scenarios and
   writes the protocol's run records ([`docs/research/baseline.md`](docs/research/baseline.md)).
@@ -61,8 +60,11 @@ maintainer's decision. Fixes reach GitHub only with the maintainer's go-ahead, l
   or week 1 past US$2. One run at a time holds the ledger (a lock file beside it) and rereads it
   once it does, so two runs cannot both spend the last of the budget (Codex's finding on #46);
   the prices file and the ledger are read only from inside the working directory. At the
-  approved rates week 1 reserves about US$0.64; 90 failed attempts would count US$1.91. 495 tests pass at 100% coverage; the 25 November offline run wrote 30
-  fallback items and spent nothing. No model baseline exists.
+  rechecked rates, the 30 first attempts reserve about US$0.64 in total. If all 90 attempts
+  retain their full reservations, they count about US$1.91. The local recheck passed 495 tests
+  at 100% coverage and recorded 30 offline fallbacks with zero requests sent. The approved
+  model baseline on 25 November recorded 24 model outputs and six failed items across the six
+  demos, with three to five model outputs per demo. The ledger remained within both ceilings.
 - **The analyst workspace is live (#40, #41 and #43).** The site reads a report as a case file (case
   header, sanctions match panel, "Why this score" with each finding's evidence) and lists the
   demo cases with their last run and review state in this browser (A, #40). A visitor can play
@@ -70,7 +72,8 @@ maintainer's decision. Fixes reach GitHub only with the maintainer's go-ahead, l
   sign off a HIGH or CRITICAL decision, all kept in the browser and labelled as a demo (B, #41,
   with a layout fix in the match panel). The public domain serves production from `16f124d`
   (#46, which changed the cold-start notice); the four review fixes came in #43. Vercel skipped
-  the builds for #44, #45 and #47 to #50, which changed no files under `web/`.
+  the production builds for #44, #45 and #47 to #51. Its history also shows ready previews
+  for #48 to #51 and #52.
 - **Released: `v0.1.0`, 16 November.** The tag is on `874ef46`; the
   [GitHub Release](https://github.com/iarjunganesh/argus/releases/tag/v0.1.0) carries the
   changelog notes. Zenodo archived it as 10.5281/zenodo.24292414; the concept DOI
@@ -84,18 +87,19 @@ maintainer's decision. Fixes reach GitHub only with the maintainer's go-ahead, l
   part (the entity store, sanctions and adverse-media searches and Document Intelligence have
   not), and the API takes no documents.
 - **Live since 18 November, for the six demo cases.** With the maintainer's go-ahead:
-  - **Azure.** The API runs on Azure Container Apps in `rg-argus`, deployed by the Deploy
-    workflow on the `v0.1.0` tag (Sweden Central; AI Search in France Central; free tiers; the
-    model `gpt-5.4-mini`, pay per token). `infra/populate.py` filled the data plane. Deploy signs
-    in as the user-assigned managed identity `id-argus-deploy`, kept in its own group
+  - **Azure.** The API runs on Azure Container Apps in `rg-argus`, deployed by a manual run of
+    the Deploy workflow for the `v0.1.0` tag (Sweden Central; AI Search in France Central; free
+    tiers; the model `gpt-5.4-mini`, pay per token). `infra/populate.py` filled the data plane.
+    Deploy signs in as the user-assigned managed identity `id-argus-deploy`, kept in its own group
     `rg-argus-ci` and trusted for the GitHub `azure` environment only (deployments from `main`
     and `v*` tags). The Azure sign-in check (`azure-check.yml`) passed. Because
     `AZURE_RESOURCE_GROUP` is set, the release workflow deploys the API after publishing
     a release from a tag push.
   - **Vercel.** The web UI runs at <https://argus.arjunganesh.dev> (project `argus`, Hobby),
-    connected to this repository: Root Directory `web`, Node.js 26; a push to `main` deploys
-    production, other branches get previews, and a push that changes nothing under `web/` since
-    the branch's last build is skipped. The repository's homepage link points to the site.
+    connected to this repository with Root Directory `web` and Node.js 26. Pushes to `main`
+    are evaluated for production and other branches for previews. A branch's first build runs
+    even for a docs-only change. Later builds are skipped when nothing under `web/` changed
+    since the branch's last successful deployment. The repository's homepage points to the site.
   - **Checked.** The smoke check passed on the rerun; Cayman Synth Capital came out CRITICAL 76
     with two regulations cited and a model-written explanation (the first since the rebuild);
     CORS allows the site's browser origin. The API scaled to zero 12 minutes after its last
@@ -104,8 +108,12 @@ maintainer's decision. Fixes reach GitHub only with the maintainer's go-ahead, l
     health check both returned HTTP 200, with the API taking 22.4 seconds. On 25 November both
     returned HTTP 200 again; from zero replicas the health check took 44.5 seconds the first
     time, and the second time a browser showed `{"status":"ok"}` within 8 seconds but reported
-    the page loaded only after 27 seconds. The README's live API badge links to the running
-    app's health check (the address matches the app's ingress); since #46 the badge and the
+    the page loaded only after 27 seconds. On 5 December the site returned HTTP 200 in
+    0.48 seconds and `/health` returned HTTP 200 with `{"status":"ok"}` in 19.47 seconds, with CORS
+    for the site's origin. On 7 December both returned HTTP 200 again, in 0.66 and 27.76 seconds
+    respectively, and the API returned the same body and CORS origin. Azure reports a
+    zero-replica minimum and a 300-second scale cooldown.
+    The README's live API badge links to the running app's health check. Since #46 the badge and the
     site's cold-start notice say that waking can take up to a minute (the notice said about 20
     seconds), and the live site serves the new notice. Azure Monitor recorded zero
     requests and zero replicas on 20 November (UTC). The corresponding daily cost entry was
@@ -133,17 +141,58 @@ maintainer's decision. Fixes reach GitHub only with the maintainer's go-ahead, l
   Data Zone Standard, with automatic upgrades off, and the retail price list still gave the
   recorded rates. Local runs sign in to it with Microsoft Entra ID (the account accepts no
   keys); one test call outside the study on 25 November answered as
-  `gpt-5.4-mini-2026-03-17` (see [the baseline guide](docs/research/baseline.md)). The 24
-  study cases have yet to be built, and no study model calls have been made.
+  `gpt-5.4-mini-2026-03-17` (see [the baseline guide](docs/research/baseline.md)). The week 1
+  model outputs all report that same model version. The 24 study cases are a separate set.
+- **Week 2 engineering is complete locally.** The [generated case set](docs/research/study-cases.json) has
+  24 synthetic cases, a fixed seed and a payload hash for each case. The case generator and
+  reference exporter reuse the production findings and decision policy. The arm B builder
+  was checked offline on the eight tuning cases, and all 30 saved week 1 prompts match
+  the current arm A prompt. All 24 references passed the implementation review and
+  the private snapshot replayed successfully. Author review of those references and a
+  decision on the separate Week 2 provenance draft remain open.
+- **Study publication is on hold.** The study code, its tests, the case set and these
+  documents are committed on the local branch `study-confirmatory-stop`, which is not pushed.
+  The report material stays in `.local/` until the report is published. The offline week 2 preflight
+  reproduced all 24 references and saved the two prompts for each tuning case privately.
+  The latest readiness review passed locally. GitHub's `main` still points to `01f751f`.
+- **Local run records.** The baseline now writes its pinned plan before dispatch and seals
+  the completed or budget-stopped evidence with hashes, closeout counts and ledger
+  reconciliation. The local index also has receipts for the original paid baseline and
+  the week 2 preflight. Demo, tuning and held-out membership are recorded separately.
+- **Week 3 matched run is complete.** The runner pins the case set, shared analyst renderer,
+  arm B input code and runner files to a private snapshot. It interleaves arms A and B
+  by case and repeat and saves one fixed-template control per case. The private replay
+  reproduced all 264 input records and 24 template outputs byte for byte. The approved
+  paid run finished at 00:39 Stockholm time on 26 November with 240 model outputs and
+  24 template controls. Closeout verified the source pins, actual request bodies,
+  file seals and ledger reconciliation. Two connection errors recovered within the
+  retry limit. The primary split has 80 complete arm A/B repeat pairs across 16 held-out
+  cases. On 28 November the revised mask passed the case-string and cleanup checks and
+  preserved the protected tokens, but missed the proposed held-out blinding threshold.
+  The author declined to proceed with that mask and signed the confirmatory amendment.
+  The original packet remains on hold. The key needs complete, locked labels. The tier and
+  score checks skip dimension ratings. The saved structural records predate that change.
+- **Week 3 confirmatory dispatch finished and verified on 8 December.** The maintainer
+  reviewed the new references, recorded the anchors off-machine, and approved the paid run
+  on 7 December. Closeout checked the frozen plan, sent requests, returned model version,
+  file seals, run index and ledger append. The run produced 239 model outputs and 24
+  template controls, with one failed item and 159 of 160 usable held-out model outputs.
+  The author approved and anchored a dated missing-output amendment. The one-time blinding
+  check used all 159 available outputs under the frozen mask. B2 (masking artifacts) failed.
+  B1, B3(iii), B3(iv) and B4 passed. The outputs remain sealed and annotation is on hold.
+  The replacement mask passed its offline tuning and reviewer-reference checks. The
+  production-path load harness passed its mock transport tests and offline plan replay.
+  Both mask freezes remain in `.local/`.
 - **Web UI on Node.js 26 (#39).** CI and the release workflow read `web/.nvmrc`. The
   Vercel project is set to 26.x.
-- **Checks.** CI, Attribution and CodeQL pass on every merge since `9d4e535`, `639c835`
-  included, and CodeQL's Python, JavaScript/TypeScript and Actions analyses upload with no
-  error. On `16f124d` the Python and JavaScript uploads had failed as GitHub's 25 November
-  incident began, and GitHub refused a rerun. Each of #31 through #50 passed all its checks (16
-  to 18 each). GitHub reports zero open Dependabot, code scanning and secret
-  scanning alerts. Since 25 November the `main` ruleset requires ten checks and CodeQL results
-  (Decisions, `docs/RELEASING.md`).
+- **Checks.** CI, Attribution and CodeQL pass on `01f751f` and `639c835`. On `1ac83f4` the
+  `main` CI run was cancelled, and Attribution and all three CodeQL analyses passed. The pull
+  request checks for #49 through #51 show 18 successes each on 5 December. On `16f124d` the
+  Python and JavaScript CodeQL uploads
+  had failed as GitHub's 25 November incident began, and GitHub refused a rerun. GitHub reports
+  four open Dependabot alerts (three for `filelock`, one for `minimatch`) and zero open code
+  scanning or secret scanning alerts. PR #52 has 14 passing checks, with CodeQL skipped.
+  The `main` ruleset requires ten checks and CodeQL results (Decisions, `docs/RELEASING.md`).
 
 ## Next step
 
@@ -174,15 +223,37 @@ The study proceeds in order:
    the study; [`docs/research/baseline.md`](docs/research/baseline.md)). Still open:
    - Whether the study's charges draw on the hackathon credit, and its balance. Microsoft's
      credit documentation says Azure Sponsorship credits might cover models sold directly by
-     Azure, `gpt-5.4-mini` among them, and do not cover partner models; the balance shows only
+     Azure, `gpt-5.4-mini` among them, and do not cover partner models. The balance shows only
      in the credit's own portal, which needs the maintainer's sign-in. The US$20 ceiling holds
      either way.
-   - On the day of the run, recheck the rates and write them to the prices file
-     ([`docs/research/baseline.md`](docs/research/baseline.md)), and keep one ledger file for
-     every study run.
-3. **Next:** the week 1 baseline (six demo scenarios, arm A, five repeats; a paid run that
-   reserves at most about US$0.64, so it needs the maintainer's go-ahead on the day), then week 2
-   (case generator, per-case references, minimised input).
+   - The rates and pinned deployment were rechecked and the price receipt was prepared on
+     25 November. Recheck both on the day of execution and use one ledger for all study runs
+     ([`docs/research/baseline.md`](docs/research/baseline.md)).
+3. **Week 1 baseline: captured on 25 November.** The run records and ledger reconcile. Keep
+   the six failed items in the denominator.
+4. **Week 2 engineering: complete locally.** The generator, references and minimised input
+   were built and checked in that order. All 24 references passed the implementation review.
+   The private snapshot records the case and candidate arm B template hashes.
+5. **Week 3 model run: completed and verified privately.** The matched study ran on the
+   frozen source and case set. The closeout records every planned item and both retries.
+6. **Next: write up the confirmatory stop.** The approved missing-output amendment allowed
+   one blinding check on 159 held-out model outputs. B2 failed and the study stopped before
+   annotation. Report the completed dispatch, the missing item, the dated amendment and
+   the failed criterion. Any further evaluation round needs a new author-approved amendment.
+   The original held-out cases remain exploratory. The current report and editable source
+   use the same structure and typography as the maintainer's earlier technical report.
+   The evidence map, focused related-work refresh and locally verified reproduction package
+   are ready for author review. Practitioner feedback and approval of the release files
+   and deposit remain open. Before a Zenodo deposit, in order: the author fills the
+   report's open author placeholders; the maintainer picks the release's Python version
+   (the reproduction notes say 3.14); the branch is pushed, merged and tagged with the
+   maintainer's go-ahead, so Zenodo archives the code the report cites; public descriptions
+   of the two amendments and public reproduction notes are written; the release identifiers,
+   licence and a reserved report DOI go into the report; then the files are deposited.
+7. **Separate load run (Stop 2).** The load run can proceed independently. It measures the
+   production explanation path under concurrent bursts. It requires execution-day price and
+   model confirmation and a separate explicit go-ahead with its US$6.00 cap. Figures stay
+   sealed until unblinding.
 
 Nothing is pushed, tagged, deployed or paid for without the maintainer's go-ahead in the session.
 
@@ -190,15 +261,16 @@ Nothing is pushed, tagged, deployed or paid for without the maintainer's go-ahea
 its own. Fixes the live run needs ship as `v0.1.1` through the release workflow, which then
 redeploys the API. `infra/teardown.py` removes the Azure side (see `docs/DEPLOYMENT.md`, "Remove it").
 
-### Proposed schedule (11 November 2026; not yet confirmed by the maintainer)
+### Original proposed schedule (11 November 2026; not confirmed)
 
-About three short sessions a week. Calendar weeks 1 and 2 (12 to 25 November: stand-ins, typed
-findings, the `v0.1.0` release) are done; the plan's study weeks 1 to 4 follow.
+The dated proposal assumed about three short sessions a week. The baseline, case preparation
+and original matched run finished earlier than proposed. The current report follows the
+confirmatory stop recorded above.
 
 | Calendar week | Dates | Work | Done when |
 | --- | --- | --- | --- |
-| 3 | 26 Nov–2 Dec | Study protocol frozen; baseline captured; model and budget fixed | The protocol is in Git before any study run |
-| 4 | 3–9 Dec | Case set (20 to 30 synthetic cases), per-case reference, minimised input | Cases and expected facts versioned; tuning and held-out cases separated |
+| 3 | 26 Nov–2 Dec | Capture the week 1 baseline with the approved model and budget | The saved baseline records the frozen protocol, prompts, model configuration and explanation sources |
+| 4 | 3–9 Dec | Case set (24 synthetic cases), per-case reference, minimised input | Cases and expected facts versioned; 8 tuning and 16 held-out cases separated |
 | 5 | 10–16 Dec | Matched arms: raw input, minimised input, template control, with repeats | Every request and response saved; structural checks computed |
 | 6 | 17–23 Dec | Annotate meaning-level errors; first results note, including failures | Numerators, denominators and examples written down |
 
@@ -253,11 +325,20 @@ write-up.
 
 ## Open items
 
+- **Dependency alerts opened since 5 December.** [PR #52](https://github.com/iarjunganesh/argus/pull/52)
+  proposes `filelock` 4.3.0 for the three `uv.lock` alerts. It changes only the lockfile,
+  including its schema metadata, and still needs a changelog entry before merge. The
+  [`minimatch` alert](https://github.com/iarjunganesh/argus/security/dependabot/111) names
+  11.0.10 as the fixed version in the web dependency tree and remains open separately.
+- **The npm audit also flags `cross-spawn` 7.0.6.** The full audit reports a critical finding
+  for this web development dependency and a low finding for `minimatch`. The 7 December
+  `npm audit --omit=dev` returned zero findings. Track the development dependency update
+  separately from #52. [Critical advisory](https://github.com/advisories/GHSA-ghv9-86vm-4v8m).
 - **Manual upgrades the refresh reported.** Node.js 26, the LTS, is done (#39).
   - ESLint 10 and TypeScript 7 are still held back, by the plugins `eslint-config-next` 16.4.6
     depends on (rechecked on 25 November): `eslint-plugin-react` 7.37.5,
-    `eslint-plugin-jsx-a11y` 6.10.2 and `eslint-plugin-import` 2.32.0 accept ESLint up to 9,
-    and `typescript-eslint` 8.74.0 accepts TypeScript below 6.1.
+    `eslint-plugin-jsx-a11y` 6.10.2 and `eslint-plugin-import` 2.32.0 accept ESLint up to 9.
+    The locked `typescript-eslint` 8.73.0 and the checked 8.74.0 both require TypeScript below 6.1.
   - Python 3.15 (3.15.2 is out) is no longer waiting on wheels. `msgspec` 0.22.0 and `pyyaml`
     6.0.4 publish 3.15 wheels for Windows and Linux; the lock still holds 0.21.1 and 6.0.3,
     which the next dependency refresh moves. `uvloop`, never installed on Windows, blocked
@@ -280,16 +361,288 @@ write-up.
 Newest first. Keep about ten entries; older history is in `CHANGELOG.md` and the merged pull
 requests.
 
-### 25 November 2026 (latest) — #49 and #50 merged
+### 9 December 2026 — report review, revision and the study branch
+
+- An independent read of the report found that it needed a fixed decision-flow figure, the full
+  stop-rule criteria, a dated order of operations, clearer limits on what was measured,
+  reproduction details and complete references. The revision addresses each and leaves
+  open author placeholders for facts only the author's records hold. The rebuilt report
+  has ten pages with no overlapping text, and its checksum manifest verifies.
+- Its ten references were checked against their public pages, including the full text where
+  an abstract was not enough. The FATF page refused automated access, so its title and date
+  were confirmed from search results.
+- Committed the study code, tests, case set and documents on the local branch
+  `study-confirmatory-stop` (not pushed). In a clean worktree of the branch, the tests
+  (100% coverage), ruff, formatting and the three repository checks passed on Python 3.15
+  with the PyYAML 6.0.4 lock; mypy passed on the identical source. The tests, lint and
+  docs and version checks also passed on the first commit alone. Python 3.14, which the
+  branch pins and CI uses, could not run on this machine: its Application Control policy
+  blocks the downloaded interpreter. The local switch to Python 3.15 and the PyYAML 6.0.4
+  lock stay uncommitted until the maintainer decides the release's Python version.
+
+### 9 December 2026 — technical report restyled
+
+- Reflowed the report to eight A4 pages in the maintainer's earlier technical report format,
+  with continuous numbered sections and appendices for reproducibility, evidence and
+  protocol history. Checked the embedded font families, rendered layout, references and
+  report figures. Both earlier review candidates remain available locally.
+
+### 8 December 2026 — expanded technical report
+
+- Expanded the private report to ten formatted pages with editable source. It documents the
+  rule-derived reference, synthetic cohorts, input packages, execution accounting, blinding
+  stop, practitioner implications and offline verification.
+- Rendered and inspected all ten pages and checked the PDF's page numbers, evidence counts,
+  bookmarks and reference links. The original review candidate still matches its checksums.
+
+### 8 December 2026 — report candidate and offline verification
+
+- Prepared a private manuscript and summary, claim-to-evidence map, focused related-work
+  refresh, local reproduction guide and proposed deposit metadata. The manuscript reports
+  the masking stop and the absence of a comparative faithfulness estimate.
+- Reproduced both 264-record request plans offline and verified the retained baseline and
+  matched-run files against their seals. Practitioner critique and author publication
+  approval remain open.
+
+### 8 December 2026 — technical report documentation audit
+
+- Cross-checked the handoff, v2 plan, research index, protocol, baseline, study design,
+  related work and current amendment history. The research index now records the stop
+  before annotation. The documentation index identifies the protocol as frozen.
+- Recorded the order of report work and the need to refresh related work for analyst-facing
+  explanations. The customer-facing and event-replay designs remain deferred.
+
+### 8 December 2026 — amended held-out blinding check
+
+- The author approved a dated amendment to check the 159 available held-out model outputs.
+  The amendment was anchored off-machine before the one-time measurement was claimed.
+- The frozen mask passed B1, B3(iii), B3(iv) and B4 and failed B2. The check used the full
+  amended set. The result remains sealed and the study stopped before annotation.
+
+### 7–8 December 2026 — confirmatory dispatch and coverage stop
+
+- The maintainer reviewed the references, recorded the anchors off-machine, and approved
+  the confirmatory run. A preliminary invocation was interrupted during pacing, before
+  its first request, and the ledger kept its reservation.
+- The approved run finished after about 4 hours and 15 minutes. Closeout verified the
+  planned and sent requests, returned model version, file seals, run index and ledger.
+  The run produced 239 model outputs and 24 template controls, with one failed item.
+- The held-out coverage check counted 159 of the original 160 required model outputs. The
+  run initially stopped before the blinding measurement. Integrity checks passed for the
+  frozen inputs, prior records and permitted additions.
+
+### 7 December 2026 — session audit and Stop 1 recheck
+
+- Fetched and pruned. GitHub `main` remains at `01f751f`. Reviewed the only new pull request,
+  [#52](https://github.com/iarjunganesh/argus/pull/52), including its lockfile diff and check
+  results. No PRs merged and no merged branches remain. Recorded the active Dependabot
+  branch, four open alerts and the missing changelog entry for the proposed update. The
+  full npm audit also flagged a critical development dependency.
+- Production still serves `16f124d`. The site and API health returned HTTP 200 in 0.66 and
+  27.76 seconds respectively. The deployed cold-start notice, API CORS and scale settings
+  match the handoff. The `v0.1.0` release and both Zenodo DOI links were checked.
+- At Stop 1, all integrity checks passed and all ten anchors matched. Read-only Azure
+  metadata and retail rates matched the saved settings. The worksheet signature, off-machine
+  anchor confirmation, execution-day price and model confirmation and the author's approval
+  of the US$6.50 cap are pending.
+- Docs, versions, markdownlint and asset checks passed. Ruff and mypy passed, and 646 Python
+  tests reached 100% line and branch coverage. Node.js 26 passed the locked install, lint,
+  format, type check, build, 96 unit tests and 51 browser tests against a local API.
+
+### 5 December 2026 — session audit and Stop 1 recheck
+
+- Fetched and pruned. GitHub has only `main` at `01f751f`, with CI, Attribution and CodeQL
+  successful and zero open security alerts. No pull requests opened or merged after the
+  previous entry. The ten required checks, CodeQL rule, `v0.1.0` tag and both Zenodo DOIs match.
+- Production still serves `16f124d`. Vercel skipped the later production builds and built
+  previews for #48 to #51. The site and API health returned HTTP 200 in 0.48 and 19.47 seconds,
+  respectively. The deployed cold-start notice, API CORS and scale settings match the handoff.
+- Aligned the handoff, README and v2 plan with the signed confirmatory amendment and the
+  remaining author approval. The older Week 2 provenance draft is a separate open item.
+  Corrected the deployment guide's description of when Vercel builds production and previews.
+- At Stop 1, reran the integrity checks in read-only mode and matched all ten saved anchors.
+  The Azure deployment metadata and retail rates match the saved settings. The unsigned
+  worksheet, off-machine anchor confirmation and explicit authorization are still pending.
+  The study ledger and frozen records were unchanged.
+- Docs, versions, markdownlint and asset checks passed. Ruff and mypy passed, and 646 Python
+  tests reached 100% line and branch coverage. Node.js 26 passed the locked install, lint,
+  format, type check, build, 96 unit tests and 51 browser tests against a local API.
+
+### 28 November 2026 — confirmatory preparation and first approval gate
+
+- Verified the signed amendment, the frozen protocol, the study files and the source pins.
+  Archived the previous mask. The symmetric mask passed the original tuning checks and its
+  diagnostics were sealed. An invented reviewer-reference check then failed. With the
+  maintainer's authorization, preserved the first freeze and froze a corrected version.
+  Both the invented regression tests and the original tuning checks passed on the replacement.
+- Generated the confirmatory cases and an unsigned reference worksheet. Rebuilt the references
+  with zero unresolved evidence links and reproduced both matched plans offline. The load
+  harness passed mock transport tests for retries, fallback, model version and budget stops.
+  The load preflight reproduced its plan and passed its spending check. The offline integrity
+  check passed at the first approval gate. All 646 Python tests passed at 100% line and branch
+  coverage. The author signs the worksheet and confirms the anchors, price, model version and
+  paid-run go-ahead before dispatch.
+
+### 28 November 2026 — independent check; key lock and narrower decision checks
+
+- An independent offline review confirmed the evidence, ledger and source pins were
+  unchanged, and that the receipts agree with each other. It found that the key writer
+  checked one label field, that tier and score checks still counted dimension ratings, and
+  that the receipts cannot independently date the mask freeze before the held-out
+  measurement. The mask defaults also drew on earlier held-out aggregate counts.
+- Added a label lock: the key is released only for labels that fill every slot and match a
+  lock receipt, and a verify step checks labels, packet and key against it. The annotation
+  module stays byte-identical to the mask freeze. Narrowed the tier and score checks.
+  New tests failed first, and all 611 Python tests pass at 100% line and branch coverage.
+- The author declined to accept the measured blinding limitation and chose a stricter
+  standard, a pre-registered procedure, sealed per-arm reporting and a fresh confirmatory
+  run. The amendment and the brief for the next round are drafted privately. No private
+  record was regenerated and no paid request was sent.
+- Checked the confirmatory run against the production path. Its prompt, preparation,
+  deployment, model settings and retry count already match production. The pacing, the local
+  data plane and the exclusion of fallbacks do not. The amendment now adds secondary outcomes
+  that judge each output as if others relied on it, raises the cap above the run's worst
+  case, defines a separate metered load run, and fixes a revised annotation guide, so no
+  design decision is left open.
+- The label lock now also accepts a control sheet for the arm C template outputs, which has
+  no arm-guess slot; a packet still requires every arm guess. The new test failed first, and
+  the full suite passes at 100% line and branch coverage.
+- The author signed the amendment. Its hash was checked against the saved file, which
+  differed from the unsigned draft only in the adoption lines.
+
+### 28 November 2026 — follow-up blinding check missed the proposed threshold
+
+- Preserved the first-round drivers and derived records. Added type-aware masking and
+  sentence cleanup. Froze the tuning version before one held-out measurement. The hard
+  marker checks passed and protected tokens matched across all 240 model outputs. The
+  marker guesser exceeded the proposed limits, so the mask stayed frozen and the packet
+  remained on hold for the author's decision.
+- Checked per-fact packet labels and delayed key release using synthetic fixtures. Narrowed
+  the decision parsers and regenerated the structural measures offline. The input plan
+  replayed exactly, and all 566 Python tests passed at 100% line and branch coverage.
+- Prepared revised private drafts and an unsigned reference worksheet with its cited
+  evidence. The offline brief limited verification to local records and source.
+
+### 26 November 2026 — annotation preparation checked offline
+
+- Prepared the private worksheet for all 24 references, the draft amendment and annotation
+  guide, a masking procedure and text-free checks of all 240 model outputs. Some stylistic
+  cues remain after masking. Author sign-off and decisions are pending before packet creation.
+- Replayed the frozen input plan offline, and all 547 Python tests passed with 100% line
+  and branch coverage. This session used the local evidence under an offline-only brief.
+
+### 26 November 2026 — matched run closed and verified
+
+- The approved run completed in 4 hours and 15 minutes. The 240 model items all returned
+  usable outputs from the pinned model, and the 24 template controls matched the offline
+  controls. Two connection errors were recovered by retries. All 80 held-out and 40 tuning
+  arm A/B repeat pairs are complete.
+- Verified the plan and both index entries, all three file hashes, the exact requests against
+  the offline plan, and the ledger totals against the attempt records. The run stayed within
+  both caps. The raw records and verification receipt stay private. Author review,
+  the draft amendment decision, the annotation guide and masking procedure remained
+  open at closeout.
+
+### 25 November 2026 — paid week 3 run started
+
+- With the maintainer's go-ahead, rechecked the pinned deployment, retail rates and ledger
+  and started the private week 3 matched run with the US$6.50 run cap and US$20 study cap.
+  The plan was written before dispatch. The first model output and its usage were saved.
+  The closeout check is running locally.
+
+### 25 November 2026 — matched runner and paid-run preflight
+
+- Verified the implementation review for all 24 references and preserved the case set
+  and arm B template in the private runner snapshot. The study protocol file is still
+  at its frozen version. The implementation review supplies no independent human review.
+- Built the matched runner and verified it offline. It planned 240 model requests and
+  saved 24 fixed-template outputs with zero model attempts. A replay from the saved
+  base plus overlay reproduced both input and output files. All 529 Python tests passed
+  at 100% line and branch coverage.
+- Rechecked Azure's pinned version and retail prices. The 240 first attempts reserve
+  up to US$5.163039750 at those rates. The proposed US$6.50 run ceiling and exact command
+  are recorded privately for approval. The dry run left the shared ledger unchanged.
+
+### 25 November 2026 — planned and sealed local run records
+
+- Added pre-dispatch plans, a write-once run index, outcomes and ledger reconciliation at
+  closeout, and hashes for the saved files. A test interrupted an in-flight attempt and
+  verified that the plan and prior item record persisted.
+- Separately indexed the existing paid baseline and offline tuning preflight, and saved
+  the three case sets under the ignored study directory. Verified the new CLI path offline
+  with six template outputs and zero model requests. The earlier paid evidence and ledger
+  are unchanged. All 510 Python tests passed at 100% line and branch coverage.
+
+### 25 November 2026 — local readiness and evidence workflow
+
+- Rechecked the locked Python environment, 503 Python tests at 100% coverage, Ruff,
+  mypy, docs, versions, assets and markdownlint. Node.js 26 passed the locked install,
+  lint, formatting, type check, build, 96 unit tests and 51 browser tests. Verified the
+  GitHub base and the private snapshot's source hashes.
+- The maintainer chose to finish the study locally before publication. Compared the earlier
+  cohort evidence workflow with the current ARGUS records and saved the proposed approach
+  in the private notes. The work remains local and uncommitted.
+
+### 25 November 2026 — private week 2 checkpoint
+
+- The implementation review checked all 24 references, case hashes, evidence links, uncertainty,
+  review status and next steps. The review made zero manual adjustments. Saved the exact
+  source overlay, case set and candidate arm B template hash in a private snapshot.
+- Recreated the snapshot from its recorded Git base and overlay. All 37 targeted study tests
+  passed, including case-set reproduction. A draft private provenance amendment is ready
+  for the study author's review. The checkpoint ran offline.
+
+### 25 November 2026 — private week 2 preflight
+
+- Reproduced the 24 references offline and saved 16 prompt records for the eight tuning cases
+  under `.local/study/`. The preflight sent zero model requests and added zero spend. The
+  maintainer directed that the new study work and report material stay local and uncommitted
+  until the final technical report is ready.
+
+### 25 November 2026 — week 1 model baseline and week 2 engineering
+
+- With the maintainer's go-ahead, ran the six baseline demos five times each using arm A and
+  the pinned model. Verified 30 matched request and response records, 24 model outputs from
+  the approved version, and six failed items. Across 51 attempts, 24 returned usage and 27
+  kept their full reservations after rate-limit or connection errors. The run stayed within
+  both ceilings. The run records and ledger are kept locally.
+- Built the seeded case generator, the per-case references, and the minimised input in that
+  order. Verified the case split, payload hashes, reference evidence and reproducible export.
+  On the eight tuning cases, arm B preserves the shared decision fields, citations and
+  instructions, with one bounded line per typed finding. A replay matched all 30 saved arm A
+  prompts byte for byte. Study case assessment outputs have yet to be generated.
+- The final Python suite passed 503 tests at 100% line and branch coverage. Ruff, mypy and the
+  docs, version, asset and Markdown checks passed. All 51 Node.js 26 browser tests passed
+  against the updated local API.
+
+### 25 November 2026 — #51 merged; baseline preflight
+
+- Fetched GitHub refs. #51 was the only pull request opened or merged after the previous
+  entry. All reported checks passed on #51 and CI, Attribution and CodeQL passed on its merge
+  `01f751f`. Reviewed the freeze and README in #49 and #50 as well. #49's `main` CI run was
+  cancelled. Corrected the handoff and added the changelog entry missing from #51.
+- Only `main` remains, with zero open pull requests or security alerts. The ten required
+  checks, CodeQL results, release tag and both Zenodo DOIs were verified. Vercel skipped #51's
+  production build and still serves `16f124d`. The site and API health both returned HTTP 200.
+  Health took 21.08 seconds and allowed the site's origin.
+- Aligned the study plan and baseline guide with the frozen case count and retry-inclusive
+  budget. Rechecked the pinned Azure deployment and its three retail meters. The offline
+  baseline wrote 30 fallbacks and sent zero requests. The paid run was presented for approval.
+- Local checks passed. Python recorded 495 tests at 100% line and branch coverage, with Ruff,
+  mypy and the docs, version, asset and Markdown checks green. With Node.js 26, the locked
+  package install, lint, formatting, type check, build, 96 unit tests and 51 end-to-end tests
+  passed.
+
+### 25 November 2026 — #49 and #50 merged
 
 - The maintainer merged #49 (the protocol freeze, `1ac83f4`) and #50 (the README rewrite,
   `639c835`); both passed all 17 checks, and Codex found nothing in either. CI, Attribution and
-  CodeQL pass on `639c835`; Vercel skipped the build. With the maintainer's go-ahead, deleted
-  both merged branches (local and on GitHub). `git log` gives `ca4ed18` as the protocol's last
+  CodeQL pass on `639c835`; Vercel skipped the production build. With the maintainer's go-ahead,
+  deleted both merged branches (local and on GitHub). `git log` gives `ca4ed18` as the protocol's last
   commit, so the baseline's manifest will record it as the protocol commit.
 - #50's screenshots come from the web UI built from `main` against a local API with no model;
   the explanation shown is the template's, labelled as such.
-- This pull request records the merges and gives the README's study table the freeze date.
+- #51 recorded the merges and gave the README's study table the freeze date.
 
 ### 25 November 2026 — #48 merged; the protocol freeze
 
