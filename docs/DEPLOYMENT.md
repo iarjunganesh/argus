@@ -184,10 +184,10 @@ project `argus`, which is connected to this repository:
 
 - **What it builds.** Root Directory `web`, framework Next.js, and the Node.js major version in
   `web/.nvmrc`.
-- **When it deploys.** A push to `main` deploys production. Every other branch gets a preview
-  deployment, whose status and link appear on its pull request. The Ignored Build Step skips a
-  deployment when nothing under `web/` changed since the branch's last successful deployment
-  (`VERCEL_GIT_PREVIOUS_SHA`, empty on a branch's first push, which therefore always builds).
+- **When it deploys.** Vercel evaluates pushes to `main` for production and pushes to other
+  branches for previews. The pull request shows the preview status and link. The Ignored Build
+  Step skips a deployment when nothing under `web/` changed since the branch's last successful
+  deployment (`VERCEL_GIT_PREVIOUS_SHA`, empty on a branch's first push, which therefore always builds).
   Comparing only the last commit, as Vercel's example does, skipped a whole pull request whose
   last commit changed only documents.
 - **Its settings.** `NEXT_PUBLIC_API_URL` (the API's address) and

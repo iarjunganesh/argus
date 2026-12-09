@@ -240,9 +240,9 @@ model output is read ([the protocol](docs/research/study-protocol.md)). It asks 
 | --- | --- |
 | Typed findings and the decision record every arm is checked against | ✅ Done (16 November 2026) |
 | The protocol, the model and the budget | ✅ Model and budget approved on 22 November 2026; protocol frozen on 25 November 2026 |
-| Week 1: a baseline of today's explanation (six demo scenarios, arm A, five repeats) | 🔧 Command and spending stop built; the first model run is next |
-| Week 2: the case set, the per-case references and the minimised input | Planned |
-| Week 3: arms A, B and C on every case | Planned |
+| Week 1: a baseline of today's explanation (six demo scenarios, arm A, five repeats) | ✅ Recorded on 25 November 2026: 24 model outputs and six failed items |
+| Week 2: the case set, the per-case references and the minimised input | 🔧 Built and checked locally. Author review of the original references remains open |
+| Week 3: arms A, B and C on every case | 🔧 Both runs verified locally. The confirmatory blinding check used 159 held-out model outputs and failed the masking-artifact criterion. Annotation is on hold |
 | Week 4: the injection and missing-step pairs | Planned |
 | Week 5: one targeted improvement, rerun, with its regressions reported | Planned |
 | Week 6: the technical report and a summary article, with the run files to reproduce them | Planned |
