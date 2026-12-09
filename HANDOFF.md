@@ -321,13 +321,24 @@ write-up.
 
 ## Open items
 
-- **Accept SonarQube Cloud's eight path traversal findings on PR #55** (rule
-  `pythonsecurity:S8707`, in `annotation.py`, `labels.py`, `readiness_io.py`, `reference.py` and
-  `run_records.py`), giving the reason: frozen study code. The private freeze records pin
-  `annotation.py`, `reference.py` and `run_records.py` by SHA-256, and `labels.py` and
-  `readiness_io.py` belong to the same frozen annotation procedure. Until then the PR's
-  security rating fails. A later change to those commands needs a new freeze record or
-  amendment first.
+- **Requirements for any new evaluation round, from the review of #55.** The study code
+  stays as it ran, so each waits for a new amendment, and each was checked against the code:
+  - The revision-three mask turns reviewer phrases into "the customer", which changes who
+    decides, and the protected-token check misses it. Use as regression cases for any
+    replacement mask: "The person responsible for the final decision must review the case.",
+    "The individual making the onboarding decision should confirm the match." and "The
+    person who will make the final decision must confirm the match."
+  - `structural.measure()` fails on the arm C template controls: their request records have
+    no `input_exposure`, and it reads model usage and latency unconditionally.
+  - `labels.verify()` checks the labels hash, blind ID order and split, but not the key's
+    `case_id`, `arm` and `repeat` values. Bind the whole mapping to a receipt at release, or
+    replay it from the sealed records, before any key is used.
+  - `provision.distinct_requests()` compares the dispatch flag `sent`, so repeats that differ
+    only in whether they were dispatched look like changed requests.
+  - SonarQube Cloud's eight path traversal findings (`pythonsecurity:S8707`) in
+    `annotation.py`, `labels.py`, `readiness_io.py`, `reference.py` and `run_records.py` are
+    accepted as frozen study code. A later change to those commands needs a new freeze
+    record or amendment first.
 - **The dependency updates merged without changelog entries.** #52 (`filelock` 4.3.0), #53
   (`minimatch` 11.0.11) and #54 (`cross-spawn` 7.1.2) cleared the open Dependabot alerts.
   The npm audit has not been rerun since.
@@ -387,6 +398,10 @@ requests.
   #46 passed every check, but it changed study files that the private freeze records pin by
   SHA-256. The maintainer chose to keep the study code as it ran and accept the findings in
   SonarQube Cloud instead. The unused fix is kept on the local branch `path-guard-not-used`.
+- At the maintainer's request, accepted the eight findings in SonarQube Cloud with that
+  reason; the quality gate then passed. The Codex and Copilot reviews left six threads on
+  frozen study code: four distinct findings, each confirmed against the code, answered,
+  recorded under Open items and resolved. All 18 checks on #55 pass.
 
 ### 9 December 2026 — technical report restyled
 
