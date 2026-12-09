@@ -399,7 +399,8 @@ requests.
   annotation, label and case-set commands and the run-record helpers. A fix in the style of
   #46 passed every check, but it changed study files that the private freeze records pin by
   SHA-256. The maintainer chose to keep the study code as it ran and accept the findings in
-  SonarQube Cloud instead. The unused fix is kept on the local branch `path-guard-not-used`.
+  SonarQube Cloud instead. The unused fix was kept on a local branch, deleted at the
+  maintainer's request after #55 merged.
 - At the maintainer's request, accepted the eight findings in SonarQube Cloud with that
   reason; the quality gate then passed. The Codex and Copilot reviews left six threads on
   frozen study code: four distinct findings, each confirmed against the code, answered,
