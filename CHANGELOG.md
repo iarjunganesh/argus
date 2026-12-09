@@ -208,6 +208,15 @@ are listed in [`archive/hackathon-2026/README.md`](archive/hackathon-2026/README
 
 ### Changed
 
+- **ARGUS runs on Python 3.15.** `.python-version`, which CI, local runs and the Docker build
+  read, `requires-python`, the Ruff and mypy targets, the Docker base image
+  (`python:3.15.3-slim-trixie`, pinned by digest) and the README move from 3.14. The lock
+  moves msgspec to 0.22.0 and PyYAML to 6.0.4, the first releases with Python 3.15 wheels.
+  Checked: the project's wheel check finds Python 3.15 wheels for every locked package on
+  Windows and Linux, `uv sync --locked --no-build` installs on Windows, and the tests (100%
+  coverage), Ruff, mypy and the docs, version and asset checks pass on Python 3.15.3. The
+  Docker image was not built locally.
+
 - **The study status recorded the confirmatory approval gate on 7 December.** At that
   checkpoint, the original matched run was complete locally and the fresh confirmatory run
   awaited author approval under the signed amendment. Checked against the saved Stop 1

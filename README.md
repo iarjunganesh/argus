@@ -62,7 +62,7 @@
 [![Vercel Hobby](https://img.shields.io/badge/Vercel-Hobby-000000?logo=vercel&logoColor=white)](https://vercel.com/pricing)
 
 <!-- Row 4 — backend and toolchain. -->
-[![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/Python-3.15-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.163-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![Pydantic](https://img.shields.io/badge/Pydantic-2.14_contracts-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 [![uv](https://img.shields.io/badge/uv-locked-DE5FE9?logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
@@ -326,7 +326,7 @@ Runs locally without any cloud account, on the local data plane: synthetic data,
 memory. The six demo scenarios use their recorded profiles.
 
 Requires [uv](https://docs.astral.sh/uv/). It installs the Python version pinned in
-`.python-version` (3.14) and the locked dependencies.
+`.python-version` (3.15) and the locked dependencies.
 
 ```bash
 git clone https://github.com/iarjunganesh/argus.git

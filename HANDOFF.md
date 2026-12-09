@@ -245,9 +245,9 @@ The study proceeds in order:
    The evidence map, focused related-work refresh and locally verified reproduction package
    are ready for author review. Practitioner feedback and approval of the release files
    and deposit remain open. Before a Zenodo deposit, in order: the author fills the
-   report's open author placeholders; the maintainer picks the release's Python version
-   (the reproduction notes say 3.14); the branch is pushed, merged and tagged with the
-   maintainer's go-ahead, so Zenodo archives the code the report cites; public descriptions
+   report's open author placeholders; the branch, now on Python 3.15, is pushed, merged
+   and tagged with the maintainer's go-ahead, so Zenodo archives the code the report
+   cites; public descriptions
    of the two amendments and public reproduction notes are written; the release identifiers,
    licence and a reserved report DOI go into the report; then the files are deposited.
 7. **Separate load run (Stop 2).** The load run can proceed independently. It measures the
@@ -282,7 +282,7 @@ write-up.
 | ID | Decision |
 | --- | --- |
 | D1 | Next.js on Vercel Hobby and FastAPI on Azure Container Apps, scaling to zero. Image on GitHub Container Registry, capped logs, no VNet. AI Search on the Free tier first |
-| D2 | Latest stable Python (3.14); move to the next minor once every dependency has wheels |
+| D2 | Latest stable Python (3.15 since 9 December 2026); move to the next minor once every dependency has wheels |
 | D3 | `pyproject.toml`, `uv.lock` and `.python-version` |
 | D4 | Versioning restarted at `v0.1.0`; the former tags are recorded in the archive |
 | D5 | Microsoft Agent Framework. Foundry IQ now; Fabric IQ and Work IQ as MCP tools later |
@@ -375,10 +375,12 @@ requests.
   `study-confirmatory-stop` (not pushed). In a clean worktree of the branch, the tests
   (100% coverage), ruff, formatting and the three repository checks passed on Python 3.15
   with the PyYAML 6.0.4 lock; mypy passed on the identical source. The tests, lint and
-  docs and version checks also passed on the first commit alone. Python 3.14, which the
-  branch pins and CI uses, could not run on this machine: its Application Control policy
-  blocks the downloaded interpreter. The local switch to Python 3.15 and the PyYAML 6.0.4
-  lock stay uncommitted until the maintainer decides the release's Python version.
+  docs and version checks also passed on the first commit alone. Python 3.14 could not run
+  on this machine: its Application Control policy blocks the downloaded interpreter.
+- The maintainer moved the whole repository to Python 3.15 (decision D2). The project's
+  wheel check found Python 3.15 wheels for every locked package on Windows and Linux once
+  msgspec moved to 0.22.0 and PyYAML to 6.0.4. Its writer moved `.python-version`,
+  `requires-python`, the Ruff and mypy targets, the Docker base image and the README badge.
 
 ### 9 December 2026 — technical report restyled
 
