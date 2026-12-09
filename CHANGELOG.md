@@ -15,6 +15,10 @@ are listed in [`archive/hackathon-2026/README.md`](archive/hackathon-2026/README
 
 ### Documentation
 
+- The handoff records #55's merge as `b519100`, the deleted merged branches and the release
+  tag as the next code step before a Zenodo deposit. Checked against GitHub: the merge
+  commit, its CI, Attribution and CodeQL runs, and the branch list.
+
 - A technical report on the stopped evaluation is drafted for author review. It gives
   separate accounts of the design, execution, blinding check, stop before annotation and
   reproduction, and stays outside the repository until it is published. Checked: its ten A4
