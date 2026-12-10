@@ -242,8 +242,9 @@ The study proceeds in order:
    use the same structure and typography as the maintainer's earlier technical report.
    The evidence map, focused related-work refresh and locally verified reproduction package
    are ready for author review. Practitioner feedback and approval of the release files
-   and deposit remain open. Before a Zenodo deposit, in order: the author fills the
-   report's open author placeholders; a release is tagged with the maintainer's go-ahead,
+   and deposit remain open. The report's author placeholders were filled from the private
+   records on 9 December. Before a Zenodo deposit, in order: a release is tagged with the
+   maintainer's go-ahead,
    so Zenodo archives the code the report cites (merged in #55, on Python 3.15); public
    descriptions
    of the two amendments and public reproduction notes are written; the release identifiers,
@@ -370,6 +371,23 @@ write-up.
 
 Newest first. Keep about ten entries; older history is in `CHANGELOG.md` and the merged pull
 requests.
+
+### 9 December 2026 — report placeholders filled
+
+- Filled all 33 author placeholders in the private report draft from the amendments, freeze,
+  anchor, claim and run records and from the study code, then rebuilt the PDF (ten pages, no
+  overlapping text) and its checksum manifest. Every digest was recomputed from its file and
+  matched against the record that pinned it. No model output or sealed result was opened.
+- The records corrected three points in the draft: the dispatch closed at 23:26:51 UTC on
+  7 December, not 8 December; the Week 1 baseline record is the 30-item run, not the later
+  record that used no model; and the plan digests are the planned-request digests that the
+  offline verifier compares. The coverage-stop record was kept in scratch storage and is
+  gone, so its time is given as inferred from file times.
+- A redaction filter on one search printed the round-two pooled guesser result. Amendment r3
+  already records that figure as seen. No December value, per-arm figure or output text was
+  shown.
+- Open before deposit: the author's confirmation of the Section 8 sentence on withheld
+  figures, the licence and the report DOI.
 
 ### 9 December 2026 — report review, revision and the study branch
 
