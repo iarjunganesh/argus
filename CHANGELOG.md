@@ -212,6 +212,19 @@ are listed in [`archive/hackathon-2026/README.md`](archive/hackathon-2026/README
 
 ### Changed
 
+- **AI Search runs in Sweden Central with every other ARGUS resource.** The template's
+  `searchLocation` now defaults to the resource group's region. On 10 December Microsoft's
+  region list no longer marked Sweden Central as too much in demand for new search services, and
+  Azure's search offerings listed its Free tier. The Free tier allows one search service per
+  subscription, and a what-if refused to move the service in place, so the France Central
+  service was deleted, the template redeployed with the API's running image, and
+  `infra/populate.py` run again. Checked on 10 December: the deployment succeeded with the
+  API's image unchanged; every resource in `rg-argus` lists Sweden Central; the new service
+  runs the Free tier with the semantic ranker's free plan; the refill indexed 9 regulation
+  documents, 500 sanctions entries and 400 adverse-media articles and left Cosmos DB's records
+  unchanged (no stale records); and `scripts/ci/smoke_api.py` passed against the live API,
+  including cited regulations from the knowledge bases.
+
 - **The study code stays as it ran.** SonarQube Cloud's eight path traversal findings in the
   annotation, label and case-set commands and the run-record helpers are accepted there, not
   fixed in code. The matched runner refuses to run unless `baseline.py`, `matched.py`,
