@@ -291,8 +291,8 @@ key, because its Free tier has no keyless access.
 ## Hosting (decision D1, recorded 2026-09-27; deployed 2026-11-18)
 
 The deployment keeps the idle cost near zero, with a budget alert on the subscription.
-Region: Sweden Central, except AI Search in France Central (Sweden Central takes no new search
-services; both are in the EU).
+Region: Sweden Central for every resource, AI Search included since 10 December 2026. Before
+then AI Search ran in France Central, because Sweden Central took no new search services.
 
 | Part | Choice | Cost when idle |
 | --- | --- | --- |

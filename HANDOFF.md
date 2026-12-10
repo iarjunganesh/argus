@@ -87,8 +87,9 @@ maintainer's decision. Fixes reach GitHub only with the maintainer's go-ahead, l
   not), and the API takes no documents.
 - **Live since 18 November, for the six demo cases.** With the maintainer's go-ahead:
   - **Azure.** The API runs on Azure Container Apps in `rg-argus`, deployed by a manual run of
-    the Deploy workflow for the `v0.1.0` tag (Sweden Central; AI Search in France Central; free
-    tiers; the model `gpt-5.4-mini`, pay per token). `infra/populate.py` filled the data plane.
+    the Deploy workflow for the `v0.1.0` tag and redeployed by hand on 10 December to move AI
+    Search (everything in Sweden Central since then; free tiers; the model `gpt-5.4-mini`, pay
+    per token). `infra/populate.py` filled the data plane.
     Deploy signs in as the user-assigned managed identity `id-argus-deploy`, kept in its own group
     `rg-argus-ci` and trusted for the GitHub `azure` environment only (deployments from `main`
     and `v*` tags). The Azure sign-in check (`azure-check.yml`) passed. Because
@@ -242,8 +243,9 @@ The study proceeds in order:
    use the same structure and typography as the maintainer's earlier technical report.
    The evidence map, focused related-work refresh and locally verified reproduction package
    are ready for author review. Practitioner feedback and approval of the release files
-   and deposit remain open. Before a Zenodo deposit, in order: the author fills the
-   report's open author placeholders; a release is tagged with the maintainer's go-ahead,
+   and deposit remain open. The report's author placeholders were filled from the private
+   records on 9 December. Before a Zenodo deposit, in order: a release is tagged with the
+   maintainer's go-ahead,
    so Zenodo archives the code the report cites (merged in #55, on Python 3.15); public
    descriptions
    of the two amendments and public reproduction notes are written; the release identifiers,
@@ -370,6 +372,38 @@ write-up.
 
 Newest first. Keep about ten entries; older history is in `CHANGELOG.md` and the merged pull
 requests.
+
+### 10 December 2026 — AI Search moved to Sweden Central
+
+- AI Search had run in France Central because Microsoft's region list marked Sweden Central as
+  too much in demand for new search services (checked 4 October). On 10 December the list no
+  longer did, and Azure's search offerings listed the Free tier in Sweden Central.
+- With the maintainer's go-ahead: the template's `searchLocation` now defaults to the resource
+  group's region. A what-if with the running image showed no real change to any other
+  resource and refused to move the service in place. The Free tier allows one service per
+  subscription, so the France Central service was deleted (21:52 UTC), the template
+  redeployed with the unchanged image (21:54 UTC), the API's revision restarted for the new
+  query key, and `infra/populate.py` refilled the indexes and knowledge bases from the
+  18 November data. Cosmos DB's records were unchanged.
+- Every resource in `rg-argus` is now in Sweden Central, and the smoke test passed against the
+  live API, including cited regulations.
+
+### 9 December 2026 — report placeholders filled
+
+- Filled all 33 author placeholders in the private report draft from the amendments, freeze,
+  anchor, claim and run records and from the study code, then rebuilt the PDF (ten pages, no
+  overlapping text) and its checksum manifest. Every digest was recomputed from its file and
+  matched against the record that pinned it. No model output or sealed result was opened.
+- The records corrected three points in the draft: the dispatch closed at 23:26:51 UTC on
+  7 December, not 8 December; the Week 1 baseline record is the 30-item run, not the later
+  record that used no model; and the plan digests are the planned-request digests that the
+  offline verifier compares. The coverage-stop record was kept in scratch storage and is
+  gone, so its time is given as inferred from file times.
+- A redaction filter on one search printed the round-two pooled guesser result. Amendment r3
+  already records that figure as seen. No December value, per-arm figure or output text was
+  shown.
+- Open before deposit: the author's confirmation of the Section 8 sentence on withheld
+  figures, the licence and the report DOI.
 
 ### 9 December 2026 — report review, revision and the study branch
 

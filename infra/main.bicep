@@ -20,14 +20,16 @@
 
 targetScope = 'resourceGroup'
 
-@description('Region for every resource but AI Search. Sweden Central has every other service and model used here.')
+@description('Region for every resource. Sweden Central has every service and model used here.')
 param location string = resourceGroup().location
 
-// Microsoft's region list (learn.microsoft.com/azure/search/search-region-support, checked
-// 2026-10-04) marks Sweden Central as too much in demand for new search services. France Central
-// is in the EU and has agentic retrieval and the semantic ranker on the Free tier.
+// AI Search follows `location`. Microsoft's region list
+// (learn.microsoft.com/azure/search/search-region-support, checked 2026-12-10) gives Sweden Central
+// agentic retrieval and the semantic ranker, and Azure's search offerings list its Free tier. From
+// 4 October to 10 December 2026 the list marked Sweden Central as too much in demand for new search
+// services, and AI Search ran in France Central.
 @description('Region for AI Search: one that accepts new services and runs agentic retrieval on the Free tier.')
-param searchLocation string = 'francecentral'
+param searchLocation string = location
 
 @description('Short prefix for resource names.')
 @minLength(3)
