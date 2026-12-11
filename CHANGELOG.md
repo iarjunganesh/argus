@@ -15,6 +15,12 @@ are listed in [`archive/hackathon-2026/README.md`](archive/hackathon-2026/README
 
 ### Documentation
 
+- The handoff records #57's merge as `2ceda8b` and a new open item: a missing check other
+  than sanctions screening (the PEP check, the adverse-media scan or a whole assessment)
+  leaves the recommendation at the tier's own text instead of "Incomplete". Checked against
+  GitHub (the merge commit, its CI, Attribution and CodeQL runs, and the branch list) and by
+  running `decision.recommendation()` offline on synthetic inputs.
+
 - The handoff records #55's merge as `b519100`, the deleted merged branches and the release
   tag as the next code step before a Zenodo deposit. Checked against GitHub: the merge
   commit, its CI, Attribution and CodeQL runs, and the branch list.
