@@ -36,10 +36,12 @@ grounded facts and report what deviates, with file and line:
 Fix each deviation in the documents, or record it under Open items when it needs the
 maintainer's decision. Fixes reach GitHub only with the maintainer's go-ahead, like any change.
 
-## Current state — 9 December 2026
+## Current state — 11 December 2026
 
-- **Source.** `main` is at `b519100` ([#55](https://github.com/iarjunganesh/argus/pull/55),
-  the study code, the confirmatory stop and Python 3.15), after `a996a61` (#54, `cross-spawn`
+- **Source.** `main` is at `2ceda8b` ([#57](https://github.com/iarjunganesh/argus/pull/57), AI
+  Search in Sweden Central; CI, Attribution and CodeQL passed on `main`), after `e8932aa` (#56,
+  the handoff after #55), `b519100` ([#55](https://github.com/iarjunganesh/argus/pull/55), the
+  study code, the confirmatory stop and Python 3.15), `a996a61` (#54, `cross-spawn`
   7.1.2 in `web/`), `955fc53` (#53, `minimatch` 11.0.11 in `web/`), `ff19592` (#52,
   `filelock` 4.3.0) and `01f751f` (#51, the handoff and README's freeze date). GitHub has
   only `main`; the merged branches are deleted.
@@ -244,7 +246,13 @@ The study proceeds in order:
    The evidence map, focused related-work refresh and locally verified reproduction package
    are ready for author review. Practitioner feedback and approval of the release files
    and deposit remain open. The report's author placeholders were filled from the private
-   records on 9 December. Before a Zenodo deposit, in order: a release is tagged with the
+   records on 9 December. On 11 December its limitations section gained the points a reader
+   would raise first: the amendment was recorded after the shortfall, its anchors are the
+   author's own, the planned assessment had one annotator who was not naive, and the sealed
+   figures stay sealed. Its criteria table also says that B3(i) and B3(ii) were never computed.
+   Planning for a further evaluation round continues privately. Nothing in it is adopted,
+   registered or run, and no study record exists for it. Before a Zenodo deposit, in order: a
+   release is tagged with the
    maintainer's go-ahead,
    so Zenodo archives the code the report cites (merged in #55, on Python 3.15); public
    descriptions
@@ -343,6 +351,16 @@ write-up.
     `annotation.py`, `labels.py`, `readiness_io.py`, `reference.py` and `run_records.py` are
     accepted as frozen study code. A later change to those commands needs a new freeze
     record or amendment first.
+- **A missing check other than sanctions screening does not change the recommendation.**
+  Found on 11 December by running the policy on synthetic inputs offline.
+  - `decision.recommendation()` returns "Incomplete" only when sanctions screening did not run.
+  - When the PEP check, the adverse-media scan or a whole assessment such as identity did not
+    run, the tier's own text stands, for example "Standard onboarding — periodic review
+    recommended".
+  - The risk score still counts the missing assessment as unknown, as
+    `docs/ARCHITECTURE.md` says.
+  - Whether to change this is undecided. A change is a new policy version, not an edit to
+    `argus-risk-v1`, because the study's references depend on it.
 - **The dependency updates merged without changelog entries.** #52 (`filelock` 4.3.0), #53
   (`minimatch` 11.0.11) and #54 (`cross-spawn` 7.1.2) cleared the open Dependabot alerts.
   The npm audit has not been rerun since.
@@ -372,6 +390,22 @@ write-up.
 
 Newest first. Keep about ten entries; older history is in `CHANGELOG.md` and the merged pull
 requests.
+
+### 11 December 2026 — handoff after #57, report limitations
+
+- #57 merged as `2ceda8b`. CI, Attribution and CodeQL passed on `main`, and GitHub has only
+  `main`.
+- Private report draft:
+  - Section 8 now names the amendment recorded after the shortfall, the author's own anchors,
+    the single annotator who was not naive, and the sealed figures.
+  - The criteria table records that B3(i) and B3(ii) were never computed. A later inspection of
+    the frozen code (no outputs) is described as an inspection, not a result.
+  - The PDF has been rebuilt (eleven pages, no overlapping text), and its checksum manifest
+    has been regenerated.
+- Planning for a further evaluation round continued privately: nothing is adopted, registered
+  or run. Running the policy offline on synthetic inputs surfaced the open item on missing
+  checks other than sanctions.
+- No output text, sealed result or figure by arm was read.
 
 ### 10 December 2026 — AI Search moved to Sweden Central
 
