@@ -38,9 +38,10 @@ maintainer's decision. Fixes reach GitHub only with the maintainer's go-ahead, l
 
 ## Current state — 13 December 2026
 
-- **Source.** `main` is at `4b14dd0` ([#59](https://github.com/iarjunganesh/argus/pull/59), the
-  stop report's deposit deferred and the handoff for 13 December; CI, Attribution and CodeQL
-  passed on `main`), after `0d2a422` (#58, the handoff after #57), `2ceda8b`
+- **Source.** `main` is at `938569f` ([#60](https://github.com/iarjunganesh/argus/pull/60), the
+  handoff for the further round's local tools; CI, Attribution and CodeQL passed on `main`),
+  after `4b14dd0` (#59, the stop report's deposit deferred), `0d2a422` (#58, the handoff after
+  #57), `2ceda8b`
   ([#57](https://github.com/iarjunganesh/argus/pull/57), AI Search in Sweden Central),
   `e8932aa` (#56, the handoff after #55), `b519100`
   ([#55](https://github.com/iarjunganesh/argus/pull/55), the study code, the confirmatory stop
@@ -260,8 +261,9 @@ The study proceeds in order:
    registered or run, and no study record exists for it. Its code is on the local branch
    `round-four-code`, which is not pushed and merges only after the round is adopted and
    registered. On 13 December the branch gained the mask's development tools, the release
-   rule for the load run's figures, the calibration packet builder and the final guide's hash
-   in every packet receipt (Session log). The next steps are the author's: signing the
+   rule for the load run's figures, the calibration packet builder, the final guide's hash
+   in every packet receipt and the reader bundle builder, and was rebased on `main` after #60
+   (Session log). The next steps are the author's: signing the
    amendment, reviewing the private drafts and open decisions that go with it, registration,
    and recruiting a second annotator. The development run, the load run and any push each
    need their own go-ahead. Before the report's Zenodo deposit,
@@ -406,6 +408,28 @@ write-up.
 
 Newest first. Keep about ten entries; older history is in `CHANGELOG.md` and the merged pull
 requests.
+
+### 13 December 2026 — #60 merged; the further round's reader bundle builder
+
+- #60 merged as `938569f`. CI, Attribution and CodeQL passed on `main`; no pull request is
+  open, and GitHub has only `main`.
+- `round-four-code` was rebased on `938569f` without conflicts; it differs from its previous
+  tip only in #60's two files. Every check passed on it: 927 tests at 100% line and branch
+  coverage, mypy, Ruff, `check_docs.py`, `check_versions.py`, `render_assets.py --check` and
+  markdownlint on every Markdown file.
+- The branch then gained the reader bundle builder (amendment draft, section 9.5), with its
+  tests and `[Unreleased]` changelog entry. It runs once, after the key is released and the
+  results record is written. It repeats the key's verification, checks that the held-out check
+  records, mask freeze, guesser rules, final guide and results record each name the next, and
+  copies the published records with a description of each and every file's SHA-256. Before
+  copying, it refuses a file that holds the home folder's path or a private text the author
+  names. The volunteer recruitment record, spend ledger, development runs, calibration packets
+  and load run are left out. A second command checks a bundle against its digests. On the
+  branch, 944 tests passed at 100% line and branch coverage, with mypy clean.
+- The author settled the bundle's contents. The private amendment draft and volunteer
+  agreement draft were updated to match; both still wait for the author's approval. Nothing is
+  adopted, registered or run, and nothing was spent.
+- No output text, sealed result or figure by arm was read.
 
 ### 13 December 2026 — the further round's mask, load-run and calibration tools
 
