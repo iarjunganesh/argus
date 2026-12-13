@@ -36,15 +36,16 @@ grounded facts and report what deviates, with file and line:
 Fix each deviation in the documents, or record it under Open items when it needs the
 maintainer's decision. Fixes reach GitHub only with the maintainer's go-ahead, like any change.
 
-## Current state — 11 December 2026
+## Current state — 13 December 2026
 
-- **Source.** `main` is at `2ceda8b` ([#57](https://github.com/iarjunganesh/argus/pull/57), AI
-  Search in Sweden Central; CI, Attribution and CodeQL passed on `main`), after `e8932aa` (#56,
-  the handoff after #55), `b519100` ([#55](https://github.com/iarjunganesh/argus/pull/55), the
-  study code, the confirmatory stop and Python 3.15), `a996a61` (#54, `cross-spawn`
-  7.1.2 in `web/`), `955fc53` (#53, `minimatch` 11.0.11 in `web/`), `ff19592` (#52,
-  `filelock` 4.3.0) and `01f751f` (#51, the handoff and README's freeze date). GitHub has
-  only `main`; the merged branches are deleted.
+- **Source.** `main` is at `0d2a422` ([#58](https://github.com/iarjunganesh/argus/pull/58), the
+  handoff after #57; CI, Attribution and CodeQL passed on `main`), after `2ceda8b`
+  ([#57](https://github.com/iarjunganesh/argus/pull/57), AI Search in Sweden Central),
+  `e8932aa` (#56, the handoff after #55), `b519100`
+  ([#55](https://github.com/iarjunganesh/argus/pull/55), the study code, the confirmatory stop
+  and Python 3.15), `a996a61` (#54, `cross-spawn` 7.1.2 in `web/`), `955fc53` (#53,
+  `minimatch` 11.0.11 in `web/`), `ff19592` (#52, `filelock` 4.3.0) and `01f751f` (#51, the
+  handoff and README's freeze date). GitHub has only `main`; the merged branches are deleted.
 - **The README leads with what ARGUS tests and where it is heading (#50).** The tagline is
   "Rules decide. A language model explains. A person reviews."; the opening cites Global
   Findex 2025 and the FATF's unintended-consequences project in place of two invented stories;
@@ -255,7 +256,9 @@ The study proceeds in order:
    author's own, the planned assessment had one annotator who was not naive, and the sealed
    figures stay sealed. Its criteria table also says that B3(i) and B3(ii) were never computed.
    Planning for a further evaluation round continues privately. Nothing in it is adopted,
-   registered or run, and no study record exists for it. Before the report's Zenodo deposit,
+   registered or run, and no study record exists for it. Its code is on the local branch
+   `round-four-code`, which is not pushed and merges only after the round is adopted and
+   registered. Before the report's Zenodo deposit,
    in order: a release is tagged with the maintainer's go-ahead, so Zenodo archives the code
    the report cites; public descriptions of the amendments and public reproduction notes are
    written; the release identifiers, licence and a reserved report DOI go into the report; then
@@ -403,8 +406,13 @@ requests.
 - The author decided not to deposit the report on the confirmatory stop on its own. If a
   further round is adopted, the stop becomes a chapter of one report on the rounds (Next step,
   item 6). Nothing was tagged or deposited.
-- Planning and code for a further evaluation round continued privately, on a local branch
-  that is not pushed: nothing is adopted, registered or run.
+- Planning and code for a further evaluation round continued privately: nothing is adopted,
+  registered or run. The code is on the local branch `round-four-code`, not pushed: the
+  analysis and the one-time results record, the run freeze writer, the coverage record, the
+  claim and the single blinding check, and a packet builder that needs a passed check. Its
+  tests pass at 100% line and branch coverage, with mypy clean; the blinding check waits for
+  a rebuilt mask, which needs development outputs first. Before it merges: rebase on `main`
+  and rerun every check.
 - No output text, sealed result or figure by arm was read.
 
 ### 11 December 2026 — handoff after #57, report limitations
