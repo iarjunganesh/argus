@@ -38,10 +38,10 @@ maintainer's decision. Fixes reach GitHub only with the maintainer's go-ahead, l
 
 ## Current state — 13 December 2026
 
-- **Source.** `main` is at `938569f` ([#60](https://github.com/iarjunganesh/argus/pull/60), the
-  handoff for the further round's local tools; CI, Attribution and CodeQL passed on `main`),
-  after `4b14dd0` (#59, the stop report's deposit deferred), `0d2a422` (#58, the handoff after
-  #57), `2ceda8b`
+- **Source.** `main` is at `e6b3675` ([#61](https://github.com/iarjunganesh/argus/pull/61), the
+  handoff for the reader bundle builder; CI, Attribution and CodeQL passed on `main`), after
+  `938569f` (#60, the handoff for the further round's local tools), `4b14dd0` (#59, the stop
+  report's deposit deferred), `0d2a422` (#58, the handoff after #57), `2ceda8b`
   ([#57](https://github.com/iarjunganesh/argus/pull/57), AI Search in Sweden Central),
   `e8932aa` (#56, the handoff after #55), `b519100`
   ([#55](https://github.com/iarjunganesh/argus/pull/55), the study code, the confirmatory stop
@@ -262,7 +262,7 @@ The study proceeds in order:
    `round-four-code`, which is not pushed and merges only after the round is adopted and
    registered. On 13 December the branch gained the mask's development tools, the release
    rule for the load run's figures, the calibration packet builder, the final guide's hash
-   in every packet receipt and the reader bundle builder, and was rebased on `main` after #60
+   in every packet receipt and the reader bundle builder, and was rebased on `main` after #61
    (Session log). The next steps are the author's: signing the
    amendment, reviewing the private drafts and open decisions that go with it, registration,
    and recruiting a second annotator. The development run, the load run and any push each
@@ -408,6 +408,17 @@ write-up.
 
 Newest first. Keep about ten entries; older history is in `CHANGELOG.md` and the merged pull
 requests.
+
+### 13 December 2026 — #61 merged; the local branch rebased again
+
+- #61 merged as `e6b3675`. CI, Attribution and CodeQL passed on `main`; no pull request is
+  open, and GitHub has only `main`.
+- `round-four-code` was rebased on `e6b3675` without conflicts; it differs from its previous
+  tip only in #61's two files. Every check passed on it: 944 tests at 100% line and branch
+  coverage, mypy, Ruff, `check_docs.py`, `check_versions.py`, `render_assets.py --check` and
+  markdownlint on every Markdown file. It is not pushed.
+- Nothing in the further round is adopted, registered or run, and nothing was spent. No output
+  text, sealed result or figure by arm was read.
 
 ### 13 December 2026 — #60 merged; the further round's reader bundle builder
 
