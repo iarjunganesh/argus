@@ -15,6 +15,11 @@ are listed in [`archive/hackathon-2026/README.md`](archive/hackathon-2026/README
 
 ### Documentation
 
+- The handoff records #62's merge as `61cefb5` and the further round's local branch rebased
+  on it on 14 December 2026, with every check passing. Checked against GitHub (the merge
+  commit, its CI, Attribution and CodeQL runs, no open pull request and only `main`) and git
+  (the rebased branch differs from its previous tip only in #62's two files).
+
 - The handoff records #61's merge as `e6b3675` and the further round's local branch rebased
   on it, with every check passing. Checked against GitHub (the merge commit, its CI,
   Attribution and CodeQL runs, no open pull request and only `main`) and git (the rebased
