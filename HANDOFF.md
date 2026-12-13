@@ -38,8 +38,9 @@ maintainer's decision. Fixes reach GitHub only with the maintainer's go-ahead, l
 
 ## Current state — 13 December 2026
 
-- **Source.** `main` is at `0d2a422` ([#58](https://github.com/iarjunganesh/argus/pull/58), the
-  handoff after #57; CI, Attribution and CodeQL passed on `main`), after `2ceda8b`
+- **Source.** `main` is at `4b14dd0` ([#59](https://github.com/iarjunganesh/argus/pull/59), the
+  stop report's deposit deferred and the handoff for 13 December; CI, Attribution and CodeQL
+  passed on `main`), after `0d2a422` (#58, the handoff after #57), `2ceda8b`
   ([#57](https://github.com/iarjunganesh/argus/pull/57), AI Search in Sweden Central),
   `e8932aa` (#56, the handoff after #55), `b519100`
   ([#55](https://github.com/iarjunganesh/argus/pull/55), the study code, the confirmatory stop
@@ -258,7 +259,12 @@ The study proceeds in order:
    Planning for a further evaluation round continues privately. Nothing in it is adopted,
    registered or run, and no study record exists for it. Its code is on the local branch
    `round-four-code`, which is not pushed and merges only after the round is adopted and
-   registered. Before the report's Zenodo deposit,
+   registered. On 13 December the branch gained the mask's development tools, the release
+   rule for the load run's figures, the calibration packet builder and the final guide's hash
+   in every packet receipt (Session log). The next steps are the author's: signing the
+   amendment, reviewing the private drafts and open decisions that go with it, registration,
+   and recruiting a second annotator. The development run, the load run and any push each
+   need their own go-ahead. Before the report's Zenodo deposit,
    in order: a release is tagged with the maintainer's go-ahead, so Zenodo archives the code
    the report cites; public descriptions of the amendments and public reproduction notes are
    written; the release identifiers, licence and a reserved report DOI go into the report; then
@@ -266,7 +272,8 @@ The study proceeds in order:
 7. **Separate load run (Stop 2).** The load run can proceed independently. It measures the
    production explanation path under concurrent bursts. It requires execution-day price and
    model confirmation and a separate explicit go-ahead with its US$6.00 cap. Figures stay
-   sealed until unblinding.
+   sealed until unblinding. The local branch's release command writes them only after the
+   further round's key is released or its stop is recorded; that rule is not yet adopted.
 
 Nothing is pushed, tagged, deployed or paid for without the maintainer's go-ahead in the session.
 
@@ -347,7 +354,8 @@ write-up.
     decides, and the protected-token check misses it. Use as regression cases for any
     replacement mask: "The person responsible for the final decision must review the case.",
     "The individual making the onboarding decision should confirm the match." and "The
-    person who will make the final decision must confirm the match."
+    person who will make the final decision must confirm the match." The local branch's
+    regression corpus holds all three, which a mask must leave unchanged.
   - `structural.measure()` fails on the arm C template controls: their request records have
     no `input_exposure`, and it reads model usage and latency unconditionally.
   - `labels.verify()` checks the labels hash, blind ID order and split, but not the key's
@@ -398,6 +406,30 @@ write-up.
 
 Newest first. Keep about ten entries; older history is in `CHANGELOG.md` and the merged pull
 requests.
+
+### 13 December 2026 — the further round's mask, load-run and calibration tools
+
+- #59 merged as `4b14dd0`. CI, Attribution and CodeQL passed on `main`; no pull request is
+  open, and GitHub has only `main`.
+- The local branch `round-four-code` (not pushed; it contains `main`) gained, each with its
+  tests and its `[Unreleased]` changelog entry on that branch:
+  - a shared tuple for the discrepancy levels in `findings.py`, with no change in behaviour;
+  - a concept inventory, read from the two arms' prompts for one invented finding, of what
+    only arm A names (the entity name) and the field values arm B shows;
+  - a regression corpus of invented sentences for the mask: masking debris it must catch,
+    clean sentences, expected replacements and the three reviewer sentences (Open items);
+  - a development check that reads only pinned development data and is numbered and kept,
+    and a one-time mask freeze that also writes the marker guesser's rules;
+  - the release rule for the load run's figures (Next step, item 7), written once;
+  - a calibration packet builder: after a passed check, 20 tuning texts drawn by seed, in its
+    own order for each annotator;
+  - the final annotation guide's hash in every packet receipt, the control sheet and the
+    results record, which refuses differing guides.
+- On that branch, 927 tests passed at 100% line and branch coverage; mypy, Ruff,
+  `check_docs.py` and markdownlint passed.
+- The amendment and its private drafts wait for the author in `.local/`. Nothing is adopted,
+  registered or run; no model was called and nothing was spent.
+- No output text, sealed result or figure by arm was read.
 
 ### 13 December 2026 — the stop report's deposit deferred
 
