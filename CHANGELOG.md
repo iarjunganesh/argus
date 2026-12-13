@@ -15,6 +15,14 @@ are listed in [`archive/hackathon-2026/README.md`](archive/hackathon-2026/README
 
 ### Documentation
 
+- The handoff records #59's merge as `4b14dd0` and what the further round's local branch,
+  `round-four-code`, gained on 13 December 2026: the mask's development tools, the release
+  rule for the load run's figures, the calibration packet builder and the final guide's hash
+  in every packet receipt. Nothing in that round is adopted, registered or run, and the branch
+  is not pushed. Checked against GitHub (the merge commit, its CI, Attribution and CodeQL
+  runs, no open pull request and only `main`) and git (the branch contains `main`, and its
+  regression corpus holds the three reviewer sentences the open item names).
+
 - The handoff records the author's decision of 13 December 2026 that the report on the
   confirmatory stop is not deposited on its own: if a further evaluation round is adopted, the
   stop becomes a chapter of one report on the rounds, and otherwise the report is deposited as
