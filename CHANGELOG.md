@@ -15,6 +15,13 @@ are listed in [`archive/hackathon-2026/README.md`](archive/hackathon-2026/README
 
 ### Documentation
 
+- The handoff records the author's decision of 13 December 2026 that the report on the
+  confirmatory stop is not deposited on its own: if a further evaluation round is adopted, the
+  stop becomes a chapter of one report on the rounds, and otherwise the report is deposited as
+  it stands. It also records #58's merge as `0d2a422`. Checked against GitHub (the merge
+  commit, its scheduled, push and Attribution runs, no open pull request and only `main`) and
+  git (the only tag is still `v0.1.0`).
+
 - The handoff records #57's merge as `2ceda8b` and a new open item: a missing check other
   than sanctions screening (the PEP check, the adverse-media scan or a whole assessment)
   leaves the recommendation at the tier's own text instead of "Incomplete". Checked against
