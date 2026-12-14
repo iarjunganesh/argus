@@ -385,10 +385,6 @@ write-up.
     `docs/ARCHITECTURE.md` says.
   - Whether to change this is undecided. A change is a new policy version, not an edit to
     `argus-risk-v1`, because the study's references depend on it.
-- **The dependency updates merged without changelog entries.** #52 (`filelock` 4.3.0), #53
-  (`minimatch` 11.0.11) and #54 (`cross-spawn` 7.1.2) cleared the open Dependabot alerts.
-  On 14 December `npm --prefix web audit` found 0 vulnerabilities and GitHub reported zero open
-  Dependabot alerts. The missing changelog entries remain.
 - **Manual upgrades the refresh reported.** Node.js 26, the LTS, is done (#39).
   - ESLint 10 and TypeScript 7 are still held back, by the plugins `eslint-config-next` 16.4.6
     depends on (rechecked on 25 November): `eslint-plugin-react` 7.37.5,
@@ -428,6 +424,10 @@ requests.
 - Each handoff pull request has had to be followed by another that records its merge. The
   Source line now names the last merge before this update and leaves the update's own merge
   to the next session's check.
+- The open item on #52 to #54 is closed: the changelog's `[Unreleased]` section has a Security
+  entry naming the seven advisories they fixed, read from GitHub's fixed Dependabot alerts. On
+  14 December GitHub reported no open alert and `npm --prefix web audit` found 0
+  vulnerabilities.
 - `round-four-code` gained the label spreadsheet (amendment draft, section 7): `export` turns
   a packet that still matches its build receipt into a reading document and a CSV of label
   slots, and `import` reads the filled sheet into a labels file for `labels lock`, listing

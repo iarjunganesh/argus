@@ -473,6 +473,19 @@ are listed in [`archive/hackathon-2026/README.md`](archive/hackathon-2026/README
   a `v*` tag. Checked on 22 November against the rulesets read from GitHub's API; #44 was held
   by its unresolved review thread, as the `main` ruleset requires.
 
+### Security
+
+- **Three locked dependencies moved past published advisories (#52 to #54, 7 December
+  2026).** `filelock` 4.3.0 in `uv.lock` (#52) fixes GHSA-jcf5-mpj4-xfg8 (medium: a
+  `ReadWriteLock` could remove unrelated empty directories) and GHSA-gvhc-qmqx-22pq and
+  GHSA-69rv-9gxw-r2jh (low: `SoftFileLock` recovery could admit two holders). In `web/`, used
+  only in development, `minimatch` 11.0.11 (#53) fixes GHSA-3924-r96c-gp9w (low) and
+  `cross-spawn` 7.1.2 (#54) fixes GHSA-ghv9-86vm-4v8m (critical), GHSA-w3gc-668g-rf8f and
+  GHSA-m6qr-m48x-3xhh (high), command and argument injection on Windows. Checked: GitHub
+  closed the seven Dependabot alerts as fixed within a minute of each merge, all required
+  checks passed on each pull request, and on 14 December GitHub reported no open alert and
+  `npm --prefix web audit` found 0 vulnerabilities.
+
 ### Known issues
 
 - **The API does not accept identity documents yet.** `POST /api/v1/kyc/assess` has no
