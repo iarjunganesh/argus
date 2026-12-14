@@ -15,6 +15,15 @@ are listed in [`archive/hackathon-2026/README.md`](archive/hackathon-2026/README
 
 ### Documentation
 
+- The handoff records #63's merge as `da7fdb4`, the further round's local branch rebased on it
+  with every check passing, and the label spreadsheet that branch gained on 14 December 2026.
+  Its Source line no longer has to name the merge of the pull request that carries it, so a
+  handoff no longer needs another to record its merge. Checked against GitHub (the merge
+  commit, its CI, Attribution and CodeQL runs, all 18 checks on #62 and #63, no open pull
+  request, only `main`, zero open Dependabot alerts), npm (`npm audit` in `web/`, 0
+  vulnerabilities), the live site and `/health`, and git (the rebased branch differs from its
+  previous tip only in #63's two files).
+
 - The handoff records #62's merge as `61cefb5` and the further round's local branch rebased
   on it on 14 December 2026, with every check passing. Checked against GitHub (the merge
   commit, its CI, Attribution and CodeQL runs, no open pull request and only `main`) and git
