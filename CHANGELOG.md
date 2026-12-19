@@ -15,6 +15,15 @@ are listed in [`archive/hackathon-2026/README.md`](archive/hackathon-2026/README
 
 ### Documentation
 
+- The handoff records #63's merge as `da7fdb4`, the further round's local branch rebased on it
+  with every check passing, and the label spreadsheet that branch gained on 14 December 2026.
+  Its Source line no longer has to name the merge of the pull request that carries it, so a
+  handoff no longer needs another to record its merge. Checked against GitHub (the merge
+  commit, its CI, Attribution and CodeQL runs, all 18 checks on #62 and #63, no open pull
+  request, only `main`, zero open Dependabot alerts), npm (`npm audit` in `web/`, 0
+  vulnerabilities), the live site and `/health`, and git (the rebased branch differs from its
+  previous tip only in #63's two files).
+
 - The handoff records #62's merge as `61cefb5` and the further round's local branch rebased
   on it on 14 December 2026, with every check passing. Checked against GitHub (the merge
   commit, its CI, Attribution and CodeQL runs, no open pull request and only `main`) and git
@@ -463,6 +472,19 @@ are listed in [`archive/hackathon-2026/README.md`](archive/hackathon-2026/README
   six CI checks, and blocks force pushes and deletion; `release tags` blocks moving or deleting
   a `v*` tag. Checked on 22 November against the rulesets read from GitHub's API; #44 was held
   by its unresolved review thread, as the `main` ruleset requires.
+
+### Security
+
+- **Three locked dependencies moved past published advisories (#52 to #54, 7 December
+  2026).** `filelock` 4.3.0 in `uv.lock` (#52) fixes GHSA-jcf5-mpj4-xfg8 (medium: a
+  `ReadWriteLock` could remove unrelated empty directories) and GHSA-gvhc-qmqx-22pq and
+  GHSA-69rv-9gxw-r2jh (low: `SoftFileLock` recovery could admit two holders). In `web/`, used
+  only in development, `minimatch` 11.0.11 (#53) fixes GHSA-3924-r96c-gp9w (low) and
+  `cross-spawn` 7.1.2 (#54) fixes GHSA-ghv9-86vm-4v8m (critical), GHSA-w3gc-668g-rf8f and
+  GHSA-m6qr-m48x-3xhh (high), command and argument injection on Windows. Checked: GitHub
+  closed the seven Dependabot alerts as fixed within a minute of each merge, all required
+  checks passed on each pull request, and on 14 December GitHub reported no open alert and
+  `npm --prefix web audit` found 0 vulnerabilities.
 
 ### Known issues
 

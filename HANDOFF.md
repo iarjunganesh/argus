@@ -38,8 +38,11 @@ maintainer's decision. Fixes reach GitHub only with the maintainer's go-ahead, l
 
 ## Current state — 14 December 2026
 
-- **Source.** `main` is at `61cefb5` ([#62](https://github.com/iarjunganesh/argus/pull/62), the
-  handoff after #61; CI, Attribution and CodeQL passed on `main`), after `e6b3675` (#61, the
+- **Source.** `main` is at `da7fdb4` ([#63](https://github.com/iarjunganesh/argus/pull/63), the
+  handoff after #62; CI, Attribution and CodeQL passed on `main`), not counting the pull
+  request that carries this update: a handoff cannot name its own merge, so the next session's
+  check confirms it rather than this line. Before #63 came `61cefb5` (#62, the handoff after
+  #61), `e6b3675` (#61, the
   handoff for the reader bundle builder), `938569f` (#60, the handoff for the further round's
   local tools), `4b14dd0` (#59, the stop report's deposit deferred), `0d2a422` (#58, the
   handoff after #57), `2ceda8b`
@@ -117,7 +120,9 @@ maintainer's decision. Fixes reach GitHub only with the maintainer's go-ahead, l
     the page loaded only after 27 seconds. On 5 December the site returned HTTP 200 in
     0.48 seconds and `/health` returned HTTP 200 with `{"status":"ok"}` in 19.47 seconds, with CORS
     for the site's origin. On 7 December both returned HTTP 200 again, in 0.66 and 27.76 seconds
-    respectively, and the API returned the same body and CORS origin. Azure reports a
+    respectively, and the API returned the same body and CORS origin. On 14 December (21:09
+    UTC) the site returned HTTP 200 in 0.66 seconds and `/health` HTTP 200 with the same body
+    and CORS origin in 20.40 seconds, then 0.10 seconds once awake. Azure reports a
     zero-replica minimum and a 300-second scale cooldown.
     The README's live API badge links to the running app's health check. Since #46 the badge and the
     site's cold-start notice say that waking can take up to a minute (the notice said about 20
@@ -196,7 +201,7 @@ maintainer's decision. Fixes reach GitHub only with the maintainer's go-ahead, l
   request checks for #49 through #51 show 18 successes each on 5 December. On `16f124d` the
   Python and JavaScript CodeQL uploads
   had failed as GitHub's 25 November incident began, and GitHub refused a rerun. On
-  9 December GitHub reports zero open Dependabot alerts, after #52 to #54. The `main`
+  9 and 14 December GitHub reported zero open Dependabot alerts, after #52 to #54. The `main`
   ruleset requires ten checks and CodeQL results (Decisions, `docs/RELEASING.md`).
 
 ## Next step
@@ -263,8 +268,8 @@ The study proceeds in order:
    `round-four-code`, which is not pushed and merges only after the round is adopted and
    registered. On 13 December the branch gained the mask's development tools, the release
    rule for the load run's figures, the calibration packet builder, the final guide's hash
-   in every packet receipt and the reader bundle builder, and was rebased on `main` after #62
-   (Session log). The next steps are the author's: signing the
+   in every packet receipt and the reader bundle builder; on 14 December it gained the label
+   spreadsheet's export and import and was rebased on `main` after #63 (Session log). The next steps are the author's: signing the
    amendment, reviewing the private drafts and open decisions that go with it, registration,
    and recruiting a second annotator. The development run, the load run and any push each
    need their own go-ahead. Before the report's Zenodo deposit,
@@ -380,9 +385,6 @@ write-up.
     `docs/ARCHITECTURE.md` says.
   - Whether to change this is undecided. A change is a new policy version, not an edit to
     `argus-risk-v1`, because the study's references depend on it.
-- **The dependency updates merged without changelog entries.** #52 (`filelock` 4.3.0), #53
-  (`minimatch` 11.0.11) and #54 (`cross-spawn` 7.1.2) cleared the open Dependabot alerts.
-  The npm audit has not been rerun since.
 - **Manual upgrades the refresh reported.** Node.js 26, the LTS, is done (#39).
   - ESLint 10 and TypeScript 7 are still held back, by the plugins `eslint-config-next` 16.4.6
     depends on (rechecked on 25 November): `eslint-plugin-react` 7.37.5,
@@ -409,6 +411,33 @@ write-up.
 
 Newest first. Keep about ten entries; older history is in `CHANGELOG.md` and the merged pull
 requests.
+
+### 14 December 2026 (evening) — #63 merged; the label spreadsheet; the branch rebased
+
+- Start-of-session check, three deviations, all fixed here: the branch's handoff still said
+  `main` was at `e6b3675` and the branch rebased after #62, while `main` was at `da7fdb4`
+  (#63); the branch was based on `61cefb5`, not on #63; and its newest commit, the label
+  spreadsheet, was in no handoff. #62 and #63 each have a changelog entry, all 18 of their
+  pull request checks passed, and nothing else in the documents contradicts them. GitHub has
+  only `main`, no pull request is open, and CI, Attribution and CodeQL passed on `da7fdb4`.
+  The site and `/health` answered (Current state, "Checked").
+- Each handoff pull request has had to be followed by another that records its merge. The
+  Source line now names the last merge before this update and leaves the update's own merge
+  to the next session's check.
+- The open item on #52 to #54 is closed: the changelog's `[Unreleased]` section has a Security
+  entry naming the seven advisories they fixed, read from GitHub's fixed Dependabot alerts. On
+  14 December GitHub reported no open alert and `npm --prefix web audit` found 0
+  vulnerabilities.
+- `round-four-code` gained the label spreadsheet (amendment draft, section 7): `export` turns
+  a packet that still matches its build receipt into a reading document and a CSV of label
+  slots, and `import` reads the filled sheet into a labels file for `labels lock`, listing
+  every problem without repeating what was written. It was then rebased on `da7fdb4` without
+  conflicts; it differs from its previous tip only in #63's two files. Every check passed on
+  it: 955 tests at 100% line and branch coverage and mypy (in the Linux test container, since
+  this machine blocks their compiled modules), Ruff, `check_docs.py`, `check_versions.py`,
+  `render_assets.py --check` and markdownlint on every Markdown file. It is not pushed.
+- Nothing in the further round is adopted, registered or run, and nothing was spent. No output
+  text, sealed result or figure by arm was read.
 
 ### 14 December 2026 — #62 merged; the local branch rebased again
 
